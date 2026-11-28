@@ -30,7 +30,7 @@ routine.
 - **Internal methods** are called by code: by the actions, and by the boot
   itself before any runtime runs.
 - **A package's types are not the deploy's**: they are the schema
-  registry's, loaded from the store (`avro-registry/load`). The one
+  registry's, loaded from the sources (`avro-registry/load`). The one
   exception is the runtime package's own structure: the three
   essential types in its `mrepo/avro/`, laid in as any structure is.
 - **Not yet**: the requirements resolved into packages; what an action does

@@ -14,12 +14,16 @@ The boot component's part of the structure: the list of the packages the boot mr
 
 ## Runtime config
 
+The link to the schema registry, `avro/registry/link.json` (of the
+runtime package's type `link`, `{ "uri": "local/avro-registry" }`), is
+its setup's the same way: laid in when this package is the one deployed.
+
 With no service, everything hangs on `boot`, which its runtime runs
 each time it starts, a line a command, before anything is taken in:
 
 - The schema registry first, `boot/deploy avro-registry
   haiccing/base-component-avro-registry`: a fixture, at its fixed
-  position, its commission loading its type data from the store,
+  position, its commission loading its type data from the sources,
   strictly (a type file that is no contract fails the line). Again at a
   restart: deployed already, nothing done.
 - `boot`, `haicc`, `info`, `runtime` and `warm-boot` activated: the

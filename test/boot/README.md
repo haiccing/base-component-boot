@@ -14,8 +14,9 @@ the tests: `boot.test.js`. It leaves nothing running.
 2. **A source that is no local folder**: `--sources=github:haiccing`;
    the boot fails at the step that reads it, saying the source, exit 1;
    nothing placed, no runtime started.
-3. **A type file in the store that is no contract** (needs `SOURCES`):
-   a package placed in the store before the boot, its type not
+3. **A type file in the sources that is no contract** (needs
+   `SOURCES`): a package in a second sources folder given to the boot,
+   never placed, its type not
    documented; the registry's load fails, the boot mrepo's hook with
    it; the boot exits 1, saying the step, the hook's line and why, to
    the type file; not booted, no runtime left, the registry's folder
