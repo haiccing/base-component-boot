@@ -1,6 +1,6 @@
 # Test report: haiccing/base-component-boot
 
-The package passed its `full` set: all 23 units, 369 of 369 tests and 2458 of 2458 asserts.
+The package passed its `full` set: all 23 units, 376 of 376 tests and 2490 of 2490 asserts.
 
 | | |
 |---|---|
@@ -8,11 +8,11 @@ The package passed its `full` set: all 23 units, 369 of 369 tests and 2458 of 24
 | Set | `full` |
 | Result | passed |
 | Units | 23 of 23 passed |
-| Tests | 369 of 369 passed |
-| Asserts | 2458 of 2458 passed |
-| Run | 2026-11-28 21:13 UTC |
+| Tests | 376 of 376 passed |
+| Asserts | 2490 of 2490 passed |
+| Run | 2026-11-28 22:26 UTC |
 | Bare | v1.36.0 |
-| Content | `ee1e6969419957abcb18e74cfc1a2d199d38f05299763a3957fe4eac0d528cc2` |
+| Content | `d8d4d32d0f7c1a0c25c62a422c512469cc0dc644d0705b48c1f95c736832bb85` |
 
 ## Units
 
@@ -24,10 +24,10 @@ The package passed its `full` set: all 23 units, 369 of 369 tests and 2458 of 24
 | `/test/mrepo` | passed | 1 of 1 | 1 of 1 |
 | `/test/package` | passed | 1 of 1 | 1 of 1 |
 | `/test/modules/pear-full-square/mrepo-base-boot` | passed | 8 of 8 | 111 of 111 |
-| `/test/modules/pear-full-square/mrepo-base-execute` | passed | 8 of 8 | 53 of 53 |
+| `/test/modules/pear-full-square/mrepo-base-execute` | passed | 9 of 9 | 57 of 57 |
 | `/test/modules/pear-full-square/mrepo-base-info` | passed | 11 of 11 | 92 of 92 |
-| `/test/modules/pear-full-square/mrepo-base-request` | passed | 31 of 31 | 321 of 321 |
-| `/test/modules/pear-full-square/mrepo-base-runtime` | passed | 7 of 7 | 41 of 41 |
+| `/test/modules/pear-full-square/mrepo-base-request` | passed | 33 of 33 | 325 of 325 |
+| `/test/modules/pear-full-square/mrepo-base-runtime` | passed | 11 of 11 | 65 of 65 |
 | `/test/modules/pear-full-square/mrepo-base-xpath` | passed | 9 of 9 | 98 of 98 |
 | `/test/modules/pear-full-square/mycelium-avro` | passed | 9 of 9 | 73 of 73 |
 | `/test/modules/pear-full-square/mycelium-container-document` | passed | 6 of 6 | 42 of 42 |

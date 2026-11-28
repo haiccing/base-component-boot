@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, cpSync, rmSync, readFileSync } from 'bare-fs'
 import { join, dirname, relative } from 'bare-path'
 import crypto from 'bare-crypto'
 import { spawnSync } from 'bare-subprocess'
-import { record, drop, answered } from 'mrepo-base-request'
+import { record, drop, completed } from 'mrepo-base-request'
 
 // Where the pairs are, under the work folder, by the child's unique URI:
 // each the container's haicc home, mounted into it.
@@ -56,7 +56,7 @@ async function platform (p, parts, { timeout = WAIT } = {}) {
   // completed form not written to the outbox)
   const offset = drop(p.boot, BOOT_URI, { ...record(REPLY, parts), headers: { trigger: 'external' } })
   // time: the wait for another install's answer, bounded; past the bound, said
-  const back = await answered(p.boot, offset, { timeout })
+  const back = await completed(p.boot, offset, { timeout })
   if (back === null) throw new Error(`the container's platform did not answer in ${timeout} s: ${parts.join(' ')}`)
   return JSON.parse(back).value.value
 }
@@ -137,10 +137,10 @@ export async function teardownPair (exec, c, recorded) {
   const p = pairOf(exec, c)
   const name = recorded.container?.name ?? p.name
   const running = docker('inspect', '--format', '{{.State.Status}}', name).out === 'running'
-  const answered = running ? await exec.step('platform', f => ({ at: c.at, error: f?.error?.message ?? null }), () => platform(p, ['boot/teardown', c.at])) : null
+  const back = running ? await exec.step('platform', f => ({ at: c.at, error: f?.error?.message ?? null }), () => platform(p, ['boot/teardown', c.at])) : null
   await exec.step('container', { container: name, running }, async () => {
     docker('rm', '-f', name)
     rmSync(p.dir, { recursive: true, force: true })
   })
-  return { container: name, platform: answered ? (answered.error ? { error: answered.error.message ?? answered.error } : answered.output) : null }
+  return { container: name, platform: back ? (back.error ? { error: back.error.message ?? back.error } : back.output) : null }
 }
