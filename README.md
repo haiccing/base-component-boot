@@ -50,10 +50,10 @@ then its outcome, the last line.
    stopped; running already: kept.
 4. **Its boot hook waited for**: the boot mrepo's own, before it takes
    anything in: the schema registry deployed first, a fixture at its
-   fixed position, its commission loading its type data from the store;
+   fixed position, its commission loading its type data from the sources;
    then its protocols activated, its info extracted. A line of it that
    fails: its runtime has bailed out, stopped, and the boot fails here,
-   with the line and why (a type file in the store that is no contract
+   with the line and why (a type file in the sources that is no contract
    fails the registry's load, so the boot).
 
 The outcome: `Booted: local/boot is running, pid <pid>, at <work>.`, exit

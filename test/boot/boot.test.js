@@ -59,16 +59,18 @@ test('a source that is no local folder: the boot fails at the step that reads it
   } finally { rmSync(work, { recursive: true, force: true }) }
 })
 
-test('a type file in the store that is no contract: the registry\'s load fails, the boot mrepo\'s hook with it; its runtime bails out, the boot fails, said', { timeout: 240000, skip: !have }, async (t) => {
+test('a type file in the sources that is no contract: the registry\'s load fails, the boot mrepo\'s hook with it; its runtime bails out, the boot fails, said', { timeout: 240000, skip: !have }, async (t) => {
   const work = mkdtempSync(join(tmpdir(), 'boot-strict-'))
+  const extra = mkdtempSync(join(tmpdir(), 'boot-sources-'))
   const dir = viewOf(work, 'boot')
   try {
-    // a package in the store before the boot, its type no contract (not documented)
+    // a package in a second sources folder, never placed, its type no contract (not documented)
     const b = new Bundle()
     b.write('/types/bare.avsc', Buffer.from(JSON.stringify({ type: 'record', name: 'haiccing.testLoose.bare', fields: [] })))
-    mkdirSync(join(work, 'packages', 'haiccing'), { recursive: true })
-    writeFileSync(join(work, 'packages', 'haiccing', 'test-loose.bundle'), b.toBuffer())
-    const r = boot(work, [`--sources=folder:${SOURCES}`])
+    mkdirSync(join(extra, 'haiccing'), { recursive: true })
+    writeFileSync(join(extra, 'haiccing', 'test-loose.bundle'), b.toBuffer())
+    writeFileSync(join(extra, 'haiccing', 'manifest.json'), JSON.stringify({ packages: { 'haiccing/test-loose': { file: 'haiccing/test-loose.bundle' } } }))
+    const r = boot(work, [`--sources=folder:${SOURCES}`, `--sources=folder:${extra}`])
     t.is(r.code, 1, 'the boot: exit 1')
     t.ok(/^Failed at its boot hook: line \d+: boot\/deploy avro-registry haiccing\/base-component-avro-registry: /.test(r.err), `the step it failed at and the line of its hook, on stderr: ${r.err.split('\n')[0].slice(0, 120)}`)
     t.ok(r.err.includes('not loaded: 1 type file is no contract') && r.err.includes('haiccing/test-loose/bare: not documented throughout'), 'and why, to the type file: the registry\'s load, strict')
@@ -78,7 +80,7 @@ test('a type file in the store that is no contract: the registry\'s load fails, 
     t.absent(existsSync(viewOf(work, 'local/avro-registry')), 'its folder gone')
   } finally {
     for (const d of [viewOf(work, 'local/avro-registry'), dir]) { const s = await ask({ repo: d, op: 'status' }).catch(() => null); if (s?.pid) { try { os.kill(s.pid, 'SIGTERM') } catch {} } }
-    rmSync(work, { recursive: true, force: true })
+    for (const f of [work, extra]) rmSync(f, { recursive: true, force: true })
   }
 })
 
@@ -137,8 +139,10 @@ test('the boot: put in place, its runtime started, its hook run (the schema regi
     const rrepo = openRepo(p2pgitBackend(join(registry, '.git'), { fs }))
     const loaded = []
     for (const n of await layer({ repo: rrepo }, 'request/done').list()) { const v = (await layer({ repo: rrepo }, 'request/done').read(n)).value; if (v.command === 'avro-registry/load') loaded.push([v.returned.status, v.returned.message]) }
-    t.alike(loaded, [['done', 'Loaded: the schema registry holds the 3 types of the 8 packages in the store, each a contract.\nIn its main: 3 added, 0 written again (the same schema, its descriptions edited), the rest as they were.']], 'its commission: every type of the placed packages checked as a contract, strictly, into its main')
-    t.alike((await rrepo.select('/main/*/*/*')).map(([p]) => p).sort(), ['attachment', 'record', 'request'].map(n => `/main/haiccing/base-package-runtime/${n}.avsc`), 'its type data: in its main, a file a type at its URI')
+    const m = /^Loaded: the schema registry holds the (\d+) types of the (\d+) packages in the sources, each a contract\.\nIn its main: (\d+) added, 0 written again/.exec(loaded[0]?.[1] ?? '')
+    t.ok(loaded.length === 1 && loaded[0][0] === 'done' && m && m[1] === m[3] && Number(m[2]) > LIST.length, `its commission: every type of the packages in the sources (not only those placed) checked as a contract, strictly, into its main: ${loaded[0]?.[1].split('\n')[0]}`)
+    const inMain = (await rrepo.select('/main/*/*/*')).map(([p]) => p)
+    t.ok(inMain.length === Number(m?.[1]) && ['attachment', 'record', 'request'].every(n => inMain.includes(`/main/haiccing/base-package-runtime/${n}.avsc`)), 'its type data: in its main, a file a type at its URI, the runtime\'s three among them')
     t.alike((await repo.select('/protocols/*')).map(([p]) => p.slice('/protocols/'.length)).filter(p => p !== '.layer.json').sort(), ['boot.json', 'haicc.json', 'info.json', 'protocol.json', 'runtime.json', 'warm-boot.json'], 'its protocols active')
 
     // a child deployed by a command at the root: the runtime package, on its own

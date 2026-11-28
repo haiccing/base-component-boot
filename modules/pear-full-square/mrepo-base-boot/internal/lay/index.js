@@ -7,6 +7,10 @@ import { fetch, structureOf } from '../fetch/index.js'
 // Runtime config: what a package drops into the runtime layer (its hooks,
 // its service state, ...), not the layer's own definition.
 export const isRuntimeConfig = p => p.startsWith('runtime/') && p !== 'runtime/.layer.json'
+// The link to the schema registry, in the avro layer: a package's setup,
+// counted only from the package that defines the mrepo, as runtime config
+// is; the registry component carries none, so the registry has none.
+export const isRegistryLink = p => p.startsWith('avro/registry/')
 
 export function lay ({ store, sources, target, into }) {
   // The target's list, in order, from its own structure.
@@ -25,7 +29,7 @@ export function lay ({ store, sources, target, into }) {
       if (p.endsWith('README.md')) continue // documentation: the help layer's, never a layer's
       // runtime config from the last package only: a package's own counts
       // only when it is itself the one deployed
-      if (isRuntimeConfig(p) && pkg !== last) continue
+      if ((isRuntimeConfig(p) || isRegistryLink(p)) && pkg !== last) continue
       mkdirSync(dirname(join(into, p)), { recursive: true })
       writeFileSync(join(into, p), bytes)
     }

@@ -38,6 +38,9 @@ extraction reads the store.
   itself the one deployed. The runtime layer's own definition,
   `runtime/.layer.json`, is structure and comes from whichever package
   brings it.
+- **The link to the schema registry, the same** (`avro/registry/`,
+  `isRegistryLink`): a package's setup, laid in from the last package
+  only; the registry component carries none, so the registry has none.
 - **A list ends with its own package**, so that the two say the same.
 - **A documentation package**, marked `docs` in its manifest entry,
   brings no structure. READMEs are never laid in.
@@ -46,3 +49,5 @@ extraction reads the store.
 
 - `isRuntimeConfig(path)`: whether a file of a package's structure is
   runtime config.
+- `isRegistryLink(path)`: whether it is the link to the schema registry,
+  `avro/registry/`.

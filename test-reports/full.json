@@ -1,8 +1,8 @@
 {
   "package": "haiccing/base-component-boot",
-  "content": "3ac77d4299f014dd6ad1a7c80727a672d6954e981526193cb4ceab4ca3e62c08",
+  "content": "ee1e6969419957abcb18e74cfc1a2d199d38f05299763a3957fe4eac0d528cc2",
   "bare": "v1.36.0",
-  "date": "2026-11-28T08:37:48.339Z",
+  "date": "2026-11-28T21:13:53.221Z",
   "set": "full",
   "ok": true,
   "units": [
@@ -75,12 +75,12 @@
       "unit": "/test/modules/pear-full-square/mrepo-base-boot",
       "ok": true,
       "tests": {
-        "passed": 7,
-        "total": 7
+        "passed": 8,
+        "total": 8
       },
       "asserts": {
-        "passed": 108,
-        "total": 108
+        "passed": 111,
+        "total": 111
       },
       "failures": []
     },
@@ -118,8 +118,8 @@
         "total": 31
       },
       "asserts": {
-        "passed": 324,
-        "total": 324
+        "passed": 321,
+        "total": 321
       },
       "failures": []
     },
@@ -300,8 +300,8 @@
         "total": 28
       },
       "asserts": {
-        "passed": 98,
-        "total": 98
+        "passed": 101,
+        "total": 101
       },
       "failures": []
     }

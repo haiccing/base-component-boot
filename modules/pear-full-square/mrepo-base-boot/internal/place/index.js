@@ -16,7 +16,7 @@ export async function place ({ dir, store, sources, list }) {
     for (const a of entry.addons) put(join(store, 'addons', a), join(mine, 'addons', a))
     packages[pkg] = { sha256: entry.sha256, id: entry.id, entries: entry.entries ?? [], addons: entry.addons }
   }
-  // (their types: the schema registry's, loaded from the store,
+  // (their types: the schema registry's, loaded from the sources,
   // avro-registry/load)
   // The packages layer: the list and the hashes (not the bytes), the sources
   // used and the store (unchanged: no commit).
