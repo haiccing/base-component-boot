@@ -11,7 +11,7 @@ const PRELOADED = '0000000000001'
 // A boot mrepo's structure, written here (the module's tests stand on their
 // own): its layers, a .layer.json each, a preloaded boot deploy /host.
 const BOOT = mkdtempSync(join(tmpdir(), 'boot-structure-'))
-for (const l of ['main', 'runtime', 'protocols', 'inbox', 'outbox', 'packages', 'request/pending/default', 'request/execute', 'request/done']) {
+for (const l of ['main', 'runtime', 'protocols', 'haicc/inbox', 'haicc/outbox', 'packages', 'request/pending/default', 'request/execute', 'request/done']) {
   mkdirSync(join(BOOT, l), { recursive: true })
   // (the boxes and request/done: streaming layers, their structure declared)
   writeFileSync(join(BOOT, l, '.layer.json'), JSON.stringify({ mode: l.startsWith('request') || l.endsWith('box') ? 'non-atomic' : 'atomic', description: l, ...(l.endsWith('box') || l === 'request/done' ? { structure: { type: 'offset-files', levels: [5, 6], batch: 50 } } : {}) }))
@@ -28,11 +28,12 @@ test('the boot mrepo: built from its folder, the same twice', async (t) => {
   try {
     const one = await build({ from: BOOT, work: a, name: 'boot', time: 1762732800 })
     const two = await build({ from: BOOT, work: b, name: 'boot', time: 1762732800 })
-    t.alike(Object.keys(one.layers).sort(), ['inbox', 'main', 'outbox', 'packages', 'protocols', 'request/done', 'request/execute', 'request/pending/default', 'runtime'], 'a layer per leaf')
+    t.alike(Object.keys(one.layers).sort(), ['haicc/inbox', 'haicc/outbox', 'main', 'packages', 'protocols', 'request/done', 'request/execute', 'request/pending/default', 'runtime'], 'a layer per leaf')
     t.alike(one.layers, two.layers, 'the same folder, the same commits')
     t.alike(JSON.parse(readFileSync(join(a, 'mrepo.json'))), { storage: 'filesystem', name: 'boot' }, 'the setting: every layer on the filesystem')
-    t.ok(existsSync(join(a, 'mrepos', 'boot', 'inbox', '.layer.json')), 'the inbox\'s working tree')
-    t.ok(existsSync(join(a, 'mrepos', 'boot', 'outbox', '.layer.json')), 'the outbox\'s working folder, there before any record')
+    t.ok(existsSync(join(a, 'mrepos', 'boot', 'haicc', 'inbox', '.layer.json')), 'the inbox\'s working tree: <dir>/haicc/inbox')
+    t.ok(existsSync(join(a, 'mrepos', 'boot', 'haicc', 'outbox', '.layer.json')), 'the outbox\'s working folder, there before any record: <dir>/haicc/outbox')
+    t.absent(existsSync(join(a, 'mrepos', 'boot', 'inbox')), 'nothing at the top')
     const r = await open(a)
     const repo = openRepo(r.backend)
     t.is(JSON.parse((await repo.read('/runtime/.layer.json')).toString()).mode, 'atomic', '.layer.json committed with its layer')
