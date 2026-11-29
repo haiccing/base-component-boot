@@ -9,7 +9,7 @@ import { join } from 'bare-path'
 import { tmpdir } from 'bare-os'
 import Bundle from 'bare-bundle'
 import { openRepo, writer, p2pgitBackend } from 'mycelium-git'
-import { asked, drop, nameOf, layer, outboxOf } from 'mrepo-base-request'
+import { asked, drop, nameOf, layer, outboxOf, OUTBOX_LAYER } from 'mrepo-base-request'
 import { ask } from 'mrepo-base-runtime'
 import { spawn, spawnSync } from 'bare-subprocess'
 import process from 'bare-process'
@@ -146,7 +146,7 @@ test('deploy from a target package\'s list, linked first, placed by its unique U
   const pkgs = mkdtempSync(join(tmpdir(), 'deploy-src-'))
   try {
     source(pkgs, {
-      'haiccing/base': { 'runtime/.layer.json': { mode: 'atomic' }, 'runtime/kind.json': { kind: 'base' }, 'runtime/hooks/boot/base.json': ['x/y'], 'inbox/.layer.json': { mode: 'non-atomic' }, 'avro/.layer.json': { mode: 'non-atomic' }, 'avro/registry/link.json': { uri: 'the-base-one' } },
+      'haiccing/base': { 'runtime/.layer.json': { mode: 'atomic' }, 'runtime/kind.json': { kind: 'base' }, 'runtime/hooks/boot/base.json': ['x/y'], 'haicc/inbox/.layer.json': { mode: 'non-atomic' }, 'avro/.layer.json': { mode: 'non-atomic' }, 'avro/registry/link.json': { uri: 'the-base-one' } },
       'haiccing/target': { '/scripts/hello.haicc': 'crud/read .\n', 'main/.layer.json': { mode: 'atomic' }, 'runtime/kind.json': { kind: 'target' }, 'avro/registry/link.json': { uri: 'local/avro-registry' }, 'packages/.layer.json': { mode: 'replicated', packages: ['haiccing/base', 'haiccing/target'] } }
     })
     const dir = await parent(work, [parseSource(`folder:${pkgs}`)])
@@ -175,7 +175,7 @@ test('deploy from a target package\'s list, linked first, placed by its unique U
     const linked = await linkOf('host')
     t.ok(existsSync(join(host, '.git')), 'placed by its unique URI, side by side with its parent: <work>/mrepos/local/host')
     t.absent(existsSync(join(dir, 'main')), 'nothing of it inside the parent\'s folder')
-    t.alike(Object.keys(linked.layers).sort(), ['avro', 'inbox', 'main', 'packages', 'runtime'], 'the layers of every listed package')
+    t.alike(Object.keys(linked.layers).sort(), ['avro', 'haicc/inbox', 'main', 'packages', 'runtime'], 'the layers of every listed package')
     const child = openRepo(p2pgitBackend(join(host, '.git'), { fs }))
     t.alike(json(await child.read('/runtime/kind.json')), { kind: 'target' }, 'its runtime config: the last package\'s, the one that defines the mrepo')
     t.is(await child.read('/runtime/hooks/boot/base.json').catch(() => null), null, 'runtime config from the last package only: another\'s is not laid in')
@@ -332,10 +332,10 @@ test('deploy the runtime: the child\'s runtime started from its own packages, it
     t.alike([(await ask({ repo: host, op: 'status' }))?.repository.name, (await ask({ repo: host, op: 'status' }))?.repository.uri], ['host', 'local/host'], 'running the child, by its directory; its unique URI its own')
     // a request into its inbox folder (the parent reaches it, forward): answered
     // (dropped as everyone drops a record: its offset given as it arrives)
-    const sent = drop(host, 'local/host', asked('info/get', { from: 'test', to: 'local/host', reply: '/test' }))
+    const sent = drop(host, asked('info/get', { from: 'test', to: 'local/host', reply: '/test' }))
     const child = openRepo(p2pgitBackend(join(host, '.git'), { fs }))
     let back = null
-    for (let i = 0; i < 100 && !back; i++) { back = await layer({ repo: child }, 'outbox').read(nameOf(sent)).catch(() => null); if (!back) await new Promise(resolve => setTimeout(resolve, 100)) }
+    for (let i = 0; i < 100 && !back; i++) { back = await layer({ repo: child }, OUTBOX_LAYER).read(nameOf(sent)).catch(() => null); if (!back) await new Promise(resolve => setTimeout(resolve, 100)) }
     t.alike([back?.value.returned.status, back?.value.returned.message.split('\n')[0]], ['done', '.: The mrepo runtime: the engine every mrepo runs on.'], `its inbox operational: its boot hooks run (info activated, extracted), a request answered: ${back?.value.returned.message.split('\n')[0]}`)
     let inFolder = null
     for (let i = 0; i < 50 && !inFolder; i++) { inFolder = outboxOf(host).has(sent) ? outboxOf(host).read(sent) : null; if (!inFolder) await new Promise(resolve => setTimeout(resolve, 100)) }

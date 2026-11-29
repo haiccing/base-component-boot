@@ -17,7 +17,7 @@ import { join, dirname, resolve } from '../../modules/node_modules/bare-path/ind
 import os, { tmpdir } from '../../modules/node_modules/bare-os/index.js'
 import { fileURLToPath } from '../../modules/node_modules/bare-url/index.js'
 import { openRepo, p2pgitBackend } from '../../modules/pear-full-square/mycelium-git/index.js'
-import { asked, drop, nameOf, layer } from '../../modules/pear-full-square/mrepo-base-request/index.js'
+import { asked, drop, nameOf, layer, OUTBOX_LAYER } from '../../modules/pear-full-square/mrepo-base-request/index.js'
 import { ask, gitdirOf, viewOf } from '../../modules/pear-full-square/mrepo-base-runtime/index.js'
 
 const pkg = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -120,9 +120,9 @@ test('the boot: put in place, its runtime started, its hook run (the schema regi
     // A request as the haicc command drops one: its line as typed, from the
     // terminal, its answer back; read from the outbox under its offset.
     const typed = async (line, tries = 600) => {
-      const offset = drop(dir, 'local/boot', asked(line, { from: 'terminal', to: 'local/boot', reply: '/haicc/terminal' }))
+      const offset = drop(dir, asked(line, { from: 'terminal', to: 'local/boot', reply: '/haicc/terminal' }))
       let v = null
-      for (let i = 0; i < tries && !v; i++) { v = await layer({ repo }, 'outbox').read(nameOf(offset)).then(x => x.value, () => null); if (!v) await wait(100) }
+      for (let i = 0; i < tries && !v; i++) { v = await layer({ repo }, OUTBOX_LAYER).read(nameOf(offset)).then(x => x.value, () => null); if (!v) await wait(100) }
       return v ? { offset, ...v } : null
     }
     // the first one waits behind the boot hook: nothing is taken in before it is done
