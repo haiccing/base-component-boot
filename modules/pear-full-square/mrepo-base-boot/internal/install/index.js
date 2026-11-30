@@ -7,7 +7,8 @@ import { build } from '../build/index.js'
 import { parseSource } from '../fetch/index.js'
 import { lay } from '../lay/index.js'
 import { place } from '../place/index.js'
-import { identityRecord, pathOf, IDENTITY } from 'mrepo-base-request'
+import { identityRecord, IDENTITY, manifestOf } from 'mrepo-base-request'
+import { pathOf } from 'mycelium-topic-folder'
 
 // A package is named fully qualified, <org>/<package>, always: no
 // organisation is assumed (base-docs-haicc, "Platforms").
@@ -18,14 +19,12 @@ export const targetOf = name => {
 }
 
 // Where this mrepo's packages come from: the store and the sources its
-// packages manifest records.
+// packages manifest's latest record records.
 // log: none (one read; install says what was laid, built and placed)
 export async function origin (exec) {
-  const manifest = await exec.find('/packages/manifest.json')
-  let mine = null
-  if (manifest !== null) { try { mine = JSON.parse(manifest.toString()) } catch (err) { throw new Error('not a document: /packages/manifest.json', { cause: err }) } }
+  const mine = await manifestOf(exec)
   if (!mine?.store) throw new Error('no store: the mrepo\'s packages manifest names none')
-  return { store: mine.store, sources: (mine.sources || []).map(parseSource), packages: Object.keys(mine.packages || {}) }
+  return { store: mine.store, sources: (mine.sources || []).map(parseSource), packages: (mine.packages || []).map(p => p.name) }
 }
 
 // (laid: what the caller changes in the structure laid in, before it is built)
@@ -46,7 +45,7 @@ export async function install (exec, { store, sources, target, dir, uri, laid = 
     if (laid) laid(tmp)
     mkdirSync(dirname(dir), { recursive: true })
     const { layers } = await exec.step('build', r => `Its repository built at ${dir}: ${Object.keys(r.layers).length} layers.`, () => build({ from: tmp, dir, setting: false }))
-    const { packages } = await exec.step('place', r => `Its packages placed: ${Object.keys(r.packages).length}.`, () => place({ dir, store, sources, list }))
-    return { package: target, packages: Object.keys(packages), layers }
+    const { packages } = await exec.step('place', r => `Its packages placed: ${r.packages.length}.`, () => place({ dir, store, sources, list }))
+    return { package: target, packages: packages.map(p => p.name), layers }
   } finally { rmSync(tmp, { recursive: true, force: true }) }
 }

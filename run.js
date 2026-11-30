@@ -11,12 +11,16 @@
 //   1. the boot mrepo built into <work>/mrepos/boot/ the first time, as any
 //      mrepo is: this component's list fetched into the store
 //      (<work>/packages/) and laid in, each package's part of the structure
-//      in order, runtime config from the last, this component; its identity
-//      written (its unique URI, local/boot: its identity topic's first
-//      record, at the fixed build time);
-//   2. its packages put in place (its packages layer's list): hard linked
-//      individually from the store into its packages/, the list, hashes,
-//      sources and store committed; their scripts placed in <work>/scripts/;
+//      in order, runtime config from the last, this component, its laid
+//      records stamped by a clock from the fixed build time (the same
+//      records every build); its identity written (its unique URI,
+//      local/boot: its identity topic's first record, at the fixed build
+//      time);
+//   2. its packages put in place (the first time, the list laid; after,
+//      its packages manifest's latest): hard linked individually from the
+//      store into its packages/, the manifest (the list, hashes, sources
+//      and store) appended as a record of its topic, each boot;
+//      their scripts placed in <work>/scripts/;
 //   3. its runtime started, from its own packages/, by its directory, on the
 //      Bare running this (<bare> <work>/mrepos/boot/packages/haiccing/
 //      base-package-runtime.bundle <work>/mrepos/boot), as its own process
@@ -41,7 +45,8 @@ import { tmpdir } from './modules/node_modules/bare-os/index.js'
 import { join, resolve } from './modules/node_modules/bare-path/index.js'
 import { gitdirOf, open, viewOf, start, booted } from './modules/pear-full-square/mrepo-base-runtime/index.js'
 import { build, lay, parseSource, place, storeOf, placeScripts } from './modules/pear-full-square/mrepo-base-boot/index.js'
-import { MREPOS, SCRIPTS, identityRecord, pathOf, IDENTITY } from './modules/pear-full-square/mrepo-base-request/index.js'
+import { MREPOS, SCRIPTS, identityRecord, IDENTITY, manifestOf } from './modules/pear-full-square/mrepo-base-request/index.js'
+import { pathOf } from './modules/pear-full-square/mycelium-topic-folder/index.js'
 import { openRepo } from './modules/pear-full-square/mycelium-git/index.js'
 
 // This component: the package the boot mrepo is deployed from, its list the
@@ -87,12 +92,17 @@ await step('the work folder', async () => {
   return `The work folder: ${work}, its ${MREPOS}/ and ${SCRIPTS}/ there.`
 })
 
-// 1. Built, the first time: its list laid in, as deploy lays a child's.
+// 1. Built, the first time: its list laid in, as deploy lays a child's;
+// the records laid given their offsets by a clock from the fixed build
+// time, tick-like (the same records every build). The list laid kept, for
+// its packages' placing.
+let laid = null
 await step('built', async () => {
   if (existsSync(gitdirOf(work, NAME))) return `${URI} is built already, at ${dir}: left as it is.`
   const tmp = mkdtempSync(join(tmpdir(), 'boot-mrepo-'))
   try {
-    lay({ store: storeOf(work), sources: sources(), target: TARGET, into: tmp })
+    let at = BUILT * 1000 - 1
+    laid = lay({ store: storeOf(work), sources: sources(), target: TARGET, into: tmp, clock: () => ++at }).list
     // its identity, in its runtime layer: its identity topic's first
     // record, at the fixed build time (the same commits every build)
     if (existsSync(join(tmp, 'runtime', '.layer.json'))) {
@@ -105,15 +115,19 @@ await step('built', async () => {
   } finally { rmSync(tmp, { recursive: true, force: true }) }
 })
 
-// 2. Its packages put in place: the list its packages layer holds; their
-// scripts, in the work folder's scripts/, as a deploy places them.
+// 2. Its packages put in place: on a first boot the list laid; after, its
+// packages manifest's latest; the manifest appended, each boot (identical
+// records allowed); their scripts, in the work folder's scripts/, as a
+// deploy places them.
 await step('packages', async () => {
-  const repo = await open(work)
-  let list
-  try { list = JSON.parse((await openRepo(repo.backend).read('/packages/.layer.json')).toString()).packages } finally { await repo.close() }
-  const placed = await place({ dir, store: storeOf(work), sources: sources(), list })
+  let list = laid
+  if (!list) {
+    const repo = await open(work)
+    try { list = ((await manifestOf(openRepo(repo.backend)))?.packages ?? []).map(p => p.name) } finally { await repo.close() }
+  }
+  await place({ dir, store: storeOf(work), sources: sources(), list })
   const scripts = list.flatMap(pkg => placeScripts({ store: storeOf(work), pkg, into: join(work, SCRIPTS) }))
-  return [`Placed its ${list.length} packages, linked from the store at ${storeOf(work)}${placed.committed ? '' : ', as they were'}; ${scripts.length} ${scripts.length === 1 ? 'script' : 'scripts'} of theirs in ${SCRIPTS}/:`, ...list.map(p => `  ${p}`)].join('\n')
+  return [`Placed its ${list.length} packages, linked from the store at ${storeOf(work)}; ${scripts.length} ${scripts.length === 1 ? 'script' : 'scripts'} of theirs in ${SCRIPTS}/:`, ...list.map(p => `  ${p}`)].join('\n')
 })
 
 // 3. Its runtime started: it runs its boot hook, then takes commands.

@@ -1,6 +1,6 @@
 # teardown
 
-Stops a child mrepo's runtime and removes the child, its node, its shortcut and its link's record.
+Stops a child mrepo's runtime and removes the child and its link, at its mount point and in the links' index.
 
 Its `decommission` first: its runtime asked to run its package's
 `decommission` hook, waited for (what it deployed torn down, the
@@ -10,11 +10,9 @@ SIGTERM, then SIGKILL, each waited for until the process has ended.
 
 ## A pair
 
-A child deployed into a container (its link's record `how: container`)
-is not stopped here: the container's platform tears it down (a
-`boot/teardown` dropped into its boot mrepo's inbox, when the container
-runs, its decommission there), then its container and its folder are
-removed (`internal/pair`). It answers `{ tornDown, container }`.
+A child deployed into a container (its link `how: container`) is torn
+down by the container's platform: not here now; it comes back with the
+container package, when it is brought over.
 
 ## Signature
 
@@ -26,7 +24,7 @@ removed (`internal/pair`). It answers `{ tornDown, container }`.
 
 What it did, said: `Torn down <position> (<unique URI>): its runtime
 stopped, pid <pid>, its folder removed, its link out.` (`no runtime of
-it running` where none was; a pair: its container removed).
+it running` where none was).
 
 **Idempotent**: a position with nothing deployed at it (torn down
 already) is allowed: a warning in its log, `not deployed`, nothing done,

@@ -1,0 +1,12 @@
+{
+  "topic": "/avro/registry/link",
+  "key": null,
+  "offset": null,
+  "timestamp": "2026-11-30T00:00:00.000Z",
+  "headers": {
+    "valueType": "haiccing/base-package-runtime/link"
+  },
+  "value": {
+    "uri": "local/avro-registry"
+  }
+}
