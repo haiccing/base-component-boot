@@ -12,7 +12,8 @@
 //      mrepo is: this component's list fetched into the store
 //      (<work>/packages/) and laid in, each package's part of the structure
 //      in order, runtime config from the last, this component; its identity
-//      written (its unique URI, local/boot);
+//      written (its unique URI, local/boot: its identity topic's first
+//      record, at the fixed build time);
 //   2. its packages put in place (its packages layer's list): hard linked
 //      individually from the store into its packages/, the list, hashes,
 //      sources and store committed; their scripts placed in <work>/scripts/;
@@ -40,7 +41,7 @@ import { tmpdir } from './modules/node_modules/bare-os/index.js'
 import { join, resolve } from './modules/node_modules/bare-path/index.js'
 import { gitdirOf, open, viewOf, start, booted } from './modules/pear-full-square/mrepo-base-runtime/index.js'
 import { build, lay, parseSource, place, storeOf, placeScripts } from './modules/pear-full-square/mrepo-base-boot/index.js'
-import { MREPOS, SCRIPTS } from './modules/pear-full-square/mrepo-base-request/index.js'
+import { MREPOS, SCRIPTS, identityRecord, pathOf, IDENTITY } from './modules/pear-full-square/mrepo-base-request/index.js'
 import { openRepo } from './modules/pear-full-square/mycelium-git/index.js'
 
 // This component: the package the boot mrepo is deployed from, its list the
@@ -49,7 +50,8 @@ const TARGET = 'haiccing/base-component-boot'
 const NAME = 'boot'
 // Its unique URI: the root of what this host deploys.
 const URI = 'local/boot'
-// Every build of the same structure the same commits (2026-11-10T00:00:00Z).
+// Every build of the same structure the same commits (2025-11-10T00:00:00Z):
+// its commits' time and its identity's, in seconds.
 const BUILT = 1762732800
 
 // The arguments: after the script (bare run.js ..., bare <bundle> /run ...).
@@ -91,8 +93,13 @@ await step('built', async () => {
   const tmp = mkdtempSync(join(tmpdir(), 'boot-mrepo-'))
   try {
     lay({ store: storeOf(work), sources: sources(), target: TARGET, into: tmp })
-    // its identity, in its runtime layer
-    if (existsSync(join(tmp, 'runtime', '.layer.json'))) writeFileSync(join(tmp, 'runtime', 'mrepo.json'), JSON.stringify({ uri: URI }, null, 2) + '\n')
+    // its identity, in its runtime layer: its identity topic's first
+    // record, at the fixed build time (the same commits every build)
+    if (existsSync(join(tmp, 'runtime', '.layer.json'))) {
+      const rec = identityRecord(URI, BUILT * 1000)
+      mkdirSync(join(tmp, IDENTITY.slice(1)), { recursive: true })
+      writeFileSync(join(tmp, pathOf(IDENTITY, rec.offset).slice(1)), JSON.stringify(rec, null, 2) + '\n')
+    }
     const { layers } = await build({ from: tmp, work, name: NAME, time: BUILT })
     return `Built ${URI} at ${dir}, from ${TARGET}: ${Object.keys(layers).length} layers.`
   } finally { rmSync(tmp, { recursive: true, force: true }) }

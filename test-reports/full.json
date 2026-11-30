@@ -1,8 +1,8 @@
 {
   "package": "haiccing/base-component-boot",
-  "content": "4d352960b3d91e3a0dcb0d1acfab46084b7d83ca4a867734686554970856ffa7",
+  "content": "83b69a2a97b446518e787a9424d6bcd388974238e2becf1e03a3b521b7f81eb4",
   "bare": "v1.36.0",
-  "date": "2026-11-29T23:59:47.403Z",
+  "date": "2026-11-30T09:33:43.834Z",
   "set": "full",
   "ok": true,
   "units": [
@@ -14,8 +14,8 @@
         "total": 4
       },
       "asserts": {
-        "passed": 56,
-        "total": 56
+        "passed": 58,
+        "total": 58
       },
       "failures": []
     },
@@ -79,8 +79,8 @@
         "total": 8
       },
       "asserts": {
-        "passed": 112,
-        "total": 112
+        "passed": 113,
+        "total": 113
       },
       "failures": []
     },
@@ -114,12 +114,12 @@
       "unit": "/test/modules/pear-full-square/mrepo-base-request",
       "ok": true,
       "tests": {
-        "passed": 37,
-        "total": 37
+        "passed": 38,
+        "total": 38
       },
       "asserts": {
-        "passed": 355,
-        "total": 355
+        "passed": 369,
+        "total": 369
       },
       "failures": []
     },
@@ -127,12 +127,12 @@
       "unit": "/test/modules/pear-full-square/mrepo-base-runtime",
       "ok": true,
       "tests": {
-        "passed": 11,
-        "total": 11
+        "passed": 12,
+        "total": 12
       },
       "asserts": {
-        "passed": 65,
-        "total": 65
+        "passed": 67,
+        "total": 67
       },
       "failures": []
     },
@@ -144,8 +144,8 @@
         "total": 9
       },
       "asserts": {
-        "passed": 98,
-        "total": 98
+        "passed": 97,
+        "total": 97
       },
       "failures": []
     },
@@ -153,12 +153,12 @@
       "unit": "/test/modules/pear-full-square/mycelium-avro",
       "ok": true,
       "tests": {
-        "passed": 9,
-        "total": 9
+        "passed": 11,
+        "total": 11
       },
       "asserts": {
-        "passed": 73,
-        "total": 73
+        "passed": 86,
+        "total": 86
       },
       "failures": []
     },
@@ -300,8 +300,8 @@
         "total": 28
       },
       "asserts": {
-        "passed": 101,
-        "total": 101
+        "passed": 106,
+        "total": 106
       },
       "failures": []
     }

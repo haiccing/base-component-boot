@@ -62,7 +62,7 @@ the deploy waits for it: what the package does once it is deployed, its
 components deployed (each deploy commissioning that one, the cascade),
 its service initialised and started, as the package says. The deploy
 answers when it is done, `commission: "done"` (`"none"`: no hook),
-and the state its service is left in, `service` (`"started"`; `null`:
+and the state its service is left in, `service` (its service state's latest record's, `"started"`; `null`:
 none). A
 line that fails fails the deploy, the line said: nothing of the child is
 left (what it deployed so far decommissioned, its runtime stopped, its
@@ -158,7 +158,8 @@ nothing of it inside this mrepo's folder.
   namespace: what the boot mrepo deploys is `local/<name>`, what a
   how-to's boot deploys beside it. A position's meaning is its
   documents', not the protocol's. It is written into the child's own
-  runtime layer, `/runtime/mrepo.json`, where it has one.
+  runtime layer, where it has one: its identity topic's first record,
+  `/runtime/identity/<13 digits>.json`.
 - **The rule**: a unique URI is never a prefix of another's, as
   `swarm-1` is a prefix and no mrepo: no mrepo's folder inside
   another's, enforced at deploy.

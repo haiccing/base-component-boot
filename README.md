@@ -41,8 +41,10 @@ then its outcome, the last line.
 1. **The boot mrepo built** the first time into `<work>/mrepos/boot/`, as
    any mrepo is: this component's list fetched into the work folder's
    store, `<work>/packages/`, and laid in, each package's part of the
-   structure in order; its identity written, `local/boot`. There
-   already: left as it is.
+   structure in order; its identity written, `local/boot`, the first
+   record of its identity topic (`/runtime/identity`) at the boot's fixed
+   build time, so every build of the same structure is the same commits.
+   There already: left as it is.
 2. **Its packages put in place**: each hard linked individually into `<work>/mrepos/boot/packages/`; the list,
    hashes, sources and store committed; their scripts placed.
 3. **Its runtime started**, from its own `packages/`, by its directory, on
@@ -72,8 +74,7 @@ The outcome: `Booted: local/boot is running, pid <pid>, at <work>.`, exit
 
 - Its unique URI is `local/boot`. It is the root: commands are addressed
   to it, and it passes on those for the mrepos linked in it.
-- No `service`: the one mrepo that is not service managed, every other
-  is. It is the root: nothing upstream manages it, it is put in place by
+- No `service`, as the schema registry has none. It is the root: nothing upstream manages it, it is put in place by
   the boot program, not deployed, and takes commands from the start. Its
   `boot` hook, run by its runtime each time it starts, deploys the
   schema registry, activates its protocols (the warm boot's among
@@ -85,6 +86,30 @@ The outcome: `Booted: local/boot is running, pid <pid>, at <work>.`, exit
   kept by `boot/deploy` and `boot/teardown`), and `scripts/`, where a
   deploy places each package's scripts (the boot mrepo's own packages'
   placed by the boot program). Each there already: kept.
+
+## Design
+
+- **A program, not a runtime** (the human, 2026-11-26: "we are not
+  running requests and the execute cycle"; "I prefer the boot runtime
+  within boot if possible"): folders, an mrepo laid out and built, its
+  packages placed, a process started and asked whether its boot hook is
+  done; no request, no execute cycle, no inbox, no protocol. From there
+  on the boot mrepo's runtime, by its hooks: one runtime, the runtime
+  package upgraded in place, no frozen one, no hand-over.
+- **Schema-less, disjoint from the schema-aware code** (the human,
+  2026-11-26: "Consider the schemaless and schema aware code disjoint /
+  separate"): it reads and writes no typed value but one, its identity's
+  record, made by the request module's maker (`identityRecord`, its
+  type checked at build time in the runtime package's `types` test);
+  every mrepo is schema-aware from its first record.
+- **What it uses**: `mycelium-git`, to write a repository (it stores
+  bytes, typing is above it); of `mrepo-base-runtime`, a runtime
+  started (`start`), its boot hook waited for (`booted`) and a
+  repository opened; of `mrepo-base-boot`, the build and the placement
+  a deploy uses; of `mrepo-base-request`, the work folder's names and
+  the identity's record (`identityRecord`, `IDENTITY`, `pathOf`).
+  Each its own copy, in `modules/`, its own version: successive
+  implementations (`base-docs-haicc`, `boot`).
 
 ## Package
 

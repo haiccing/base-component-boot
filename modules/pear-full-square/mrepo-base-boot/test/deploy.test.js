@@ -9,7 +9,7 @@ import { join } from 'bare-path'
 import { tmpdir } from 'bare-os'
 import Bundle from 'bare-bundle'
 import { openRepo, writer, p2pgitBackend } from 'mycelium-git'
-import { asked, drop, nameOf, layer, outboxOf, OUTBOX_LAYER } from 'mrepo-base-request'
+import { asked, drop, nameOf, layer, outboxOf, OUTBOX_LAYER, latest, IDENTITY, SERVICE_STATE } from 'mrepo-base-request'
 import { ask } from 'mrepo-base-runtime'
 import { spawn, spawnSync } from 'bare-subprocess'
 import process from 'bare-process'
@@ -147,7 +147,7 @@ test('deploy from a target package\'s list, linked first, placed by its unique U
   try {
     source(pkgs, {
       'haiccing/base': { 'runtime/.layer.json': { mode: 'atomic' }, 'runtime/kind.json': { kind: 'base' }, 'runtime/hooks/boot/base.json': ['x/y'], 'haicc/inbox/.layer.json': { mode: 'non-atomic' }, 'avro/.layer.json': { mode: 'non-atomic' }, 'avro/registry/link.json': { uri: 'the-base-one' } },
-      'haiccing/target': { '/scripts/hello.haicc': 'crud/read .\n', 'main/.layer.json': { mode: 'atomic' }, 'runtime/kind.json': { kind: 'target' }, 'avro/registry/link.json': { uri: 'local/avro-registry' }, 'packages/.layer.json': { mode: 'replicated', packages: ['haiccing/base', 'haiccing/target'] } }
+      'haiccing/target': { '/scripts/hello.haicc': 'crud/read .\n', 'main/.layer.json': { mode: 'atomic' }, 'runtime/kind.json': { kind: 'target' }, 'runtime/service-state/first.json': { topic: '/runtime/service-state', key: null, offset: null, timestamp: '2026-11-30T00:00:00.000Z', headers: { valueType: 'haiccing/base-package-service/service-state' }, value: { state: 'booted' } }, 'avro/registry/link.json': { uri: 'local/avro-registry' }, 'packages/.layer.json': { mode: 'replicated', packages: ['haiccing/base', 'haiccing/target'] } }
     })
     const dir = await parent(work, [parseSource(`folder:${pkgs}`)])
     const backend = p2pgitBackend(join(dir, '.git'), { fs })
@@ -188,7 +188,10 @@ test('deploy from a target package\'s list, linked first, placed by its unique U
     t.alike(json(await repo.read('/main/host/.node.json')), {}, 'its node, in main: an empty document')
     t.alike(json(await repo.read(`/links/${shortcut.link}.json`)), { key: shortcut.link, uri: 'local/host', at: 'host', how: 'deployed', folder: '../local/host', package: 'haiccing/target', packages: linked.packages, layers: linked.layers, scripts: ['haiccing/target/hello'] }, 'what is local to this machine about it, its link\'s record in the links layer, by the link\'s key: which mrepo, the position that links to it, how it came about, where it is (from this mrepo\'s folder), what it came from, the scripts placed; main replicates, this does not')
     t.is(readFileSync(join(work, 'scripts', 'haiccing', 'target', 'hello.haicc'), 'utf8'), 'crud/read .\n', 'in the work folder\'s scripts/, by package: <work>/scripts/<org>/<package>/<name>.haicc')
-    t.alike(json(await child.read('/runtime/mrepo.json')), { uri: 'local/host' }, 'its identity, in its own runtime layer')
+    const identity = await latest(child, IDENTITY)
+    t.alike([identity.value, identity.topic, identity.headers, identity.offset === Date.parse(identity.timestamp)], [{ uri: 'local/host' }, '/runtime/identity', { valueType: 'haiccing/base-package-runtime/identity' }, true], 'its identity, in its own runtime layer: its topic\'s first record, its offset and timestamp the same time')
+    const state = await latest(child, SERVICE_STATE)
+    t.alike([state.value, state.timestamp, typeof state.offset, await child.find('/runtime/service-state/first.json')], [{ state: 'booted' }, '2026-11-30T00:00:00.000Z', 'number', null], 'a laid record: stamped as it is laid, under its offset in its topic\'s folder, its timestamp as written in the package')
     exec.entries = []
     const again = await deploy(exec, { uri: ['main', 'host'], args: ['haiccing/target'] })
     t.is(again, 'host is deployed already, as local/host, from haiccing/target: nothing done.', 'deployed again from the same package: idempotent, allowed, nothing done, what is there said')
@@ -255,7 +258,7 @@ test('deploy from a target package\'s list, linked first, placed by its unique U
     await commit()
     t.is(n.split('\n')[0], 'Deployed swarms/swarm-1/peer-1 as swarm-1/peer-1, from haiccing/target.', 'deployed at swarms/<swarm>/<name>: its unique URI <swarm>/<name>, the swarm its position names')
     t.ok(existsSync(join(work, 'mrepos', 'swarm-1', 'peer-1', '.git')), 'placed by it: <work>/mrepos/swarm-1/peer-1')
-    t.alike(json(await openRepo(p2pgitBackend(join(work, 'mrepos', 'swarm-1', 'peer-1', '.git'), { fs })).read('/runtime/mrepo.json')), { uri: 'swarm-1/peer-1' }, 'its identity')
+    t.alike((await latest(openRepo(p2pgitBackend(join(work, 'mrepos', 'swarm-1', 'peer-1', '.git'), { fs })), IDENTITY)).value, { uri: 'swarm-1/peer-1' }, 'its identity')
     const [ns] = json(await repo.read('/main/swarms/swarm-1/peer-1/.shortcuts.json'))
     const nl = json(await repo.read(`/links/${ns.link}.json`))
     t.alike([ns.mrepo, nl.uri, nl.at, nl.folder], ['swarm-1/peer-1', 'swarm-1/peer-1', 'swarms/swarm-1/peer-1', '../swarm-1/peer-1'], 'its shortcut at that position, its link\'s record: the position, where it is')
@@ -272,7 +275,7 @@ test('deploy from a target package\'s list, linked first, placed by its unique U
     const HOWTO = 'haiccing/base-package-crud/howto/query'
     t.is(h.split('\n')[0], `Deployed howtos/${HOWTO}/boot as ${HOWTO}/boot, from haiccing/target.`, 'below a howtos node: its unique URI the path below it, a how-to\'s key and its name')
     t.ok(existsSync(join(work, 'mrepos', ...HOWTO.split('/'), 'boot', '.git')), 'placed by it: <work>/mrepos/' + HOWTO + '/boot')
-    t.alike(json(await openRepo(p2pgitBackend(join(work, 'mrepos', ...HOWTO.split('/'), 'boot', '.git'), { fs })).read('/runtime/mrepo.json')), { uri: HOWTO + '/boot' }, 'its identity, the path')
+    t.alike((await latest(openRepo(p2pgitBackend(join(work, 'mrepos', ...HOWTO.split('/'), 'boot', '.git'), { fs })), IDENTITY)).value, { uri: HOWTO + '/boot' }, 'its identity, the path')
     // the rule: a unique URI never a prefix of another's
     await t.exception(deploy(exec, { uri: ['main', 'howtos/haiccing/base-package-crud/howto'], args: ['haiccing/target'] }), /exists locally/, 'a namespace\'s node: data, no target')
     exec.put('/main/plain2/.node.json', Buffer.from('{}\n'))
