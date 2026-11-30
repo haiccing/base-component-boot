@@ -12,7 +12,9 @@ folder, `<work>/mrepos/<unique URI>`.
 
 1. **Checked**: its position, its unique URI (never a prefix of
    another's), its place free.
-2. **Linked first**: its node, its shortcut and its link's record
+2. **Linked first**: its link at its mount point (its node, its
+   shortcut; the variant there naming `link`, by the runtime's internal
+   handler) and in the links layer's index (the helper, `relink`)
    written in this mrepo and committed: from then on the child is known
    here, while it is built.
 3. **Built at its place**, `<work>/mrepos/<unique URI>`: its packages
@@ -21,8 +23,9 @@ folder, `<work>/mrepos/<unique URI>`.
    haicc command reads them (`haicc/file`, `haicc scripts`).
 4. **Its runtime started**: its boot hook, then its commission, waited
    for.
-5. **Its link's record completed**: its runtime's process, its
-   commission, its service's state.
+5. **Its link completed** in the index: its runtime's process, its
+   commission, its service's state (each a new record of the index,
+   the helper reading what is committed).
 
 A step that fails undoes what was done: nothing of the child left, its
 link out again.
@@ -51,13 +54,13 @@ as <unique URI>, from <package>.` (the position as written at `main`);
 `<n> packages placed.`; `Its runtime is running, pid <pid>.` (or `It has
 no runtime: none started.`); `Its commission is <state>.`; `Its service
 is <state>.`, as its commission left it. What is local about it (its
-packages, its layers, its scripts, its runtime's process): its link's
-record, in the links layer (`links/<key>.json`). Deployed already, from
+packages, its layers, its scripts, its runtime's process): its link, in
+the links layer's index at its mount point (`main/<position>`). Deployed already, from
 the same package: `<position> is deployed already, as <unique URI>, from
 <package>: nothing done.`
 
 **Its commission**: the child's runtime, as it starts, runs its
-`commission` hook (`runtime/hooks/commission.haicc`, its package's), and
+`commission` hook (its package's, in its hooks record), and
 the deploy waits for it: what the package does once it is deployed, its
 components deployed (each deploy commissioning that one, the cascade),
 its service initialised and started, as the package says. The deploy
@@ -70,19 +73,9 @@ folder removed). The deploy names no service: the package decides. The
 wait is bounded (30 minutes): a solution's commission deploys a whole
 install.
 
-**Into a container** (the request's flag `container`, a routing
-directive): the child is deployed on another haicc install, the
-container's, and run there (`internal/pair`). The container is made from
-a plain image (`debian:bookworm-slim`); its haicc home is a folder of
-this host's, `<work>/containers/<unique URI>/`, mounted into it: this
-host's install copied in, its sources mounted read only at their own
-paths. It boots itself; the child is then deployed by the container's
-platform, its boot mrepo, at the same position and by the same unique
-URI. Here only its link: its node, its shortcut and its record, `how:
-container`, its `folder` the child's in the container's home: commands
-for it are forwarded as to any linked mrepo, through its inbox and
-outbox folders. Answers `{ deployed, mrepo, package, container: { name,
-image } }`.
+**Into a container** (a pair: the request's flag `container`, the
+child run on the container's own haicc install): not here now; it comes
+back with the container package, when it is brought over.
 
 What it writes in the parent, first (step 2):
 
@@ -90,13 +83,18 @@ What it writes in the parent, first (step 2):
 - `main/<name>/.shortcuts.json`: its shortcut, `[{ "mrepo", "link" }]`:
   which mrepo, and the link's own key: what is needed to show it, since
   `main` replicates.
-- `links/<key>.json`: the link's record in the links layer, by that
-  key: what is local to this machine about it: its URI, the position
-  that links to it (`at`), how it came about (`deployed`), where it is
-  (`folder`, from this mrepo's own folder), the package it was deployed
-  from, the packages placed, its layers, the scripts placed, its
-  runtime's process, its commission, its service's state (completed in
-  step 5).
+- `avro/variants/main/<name>.json`: the variant at its mount point,
+  `{ "type": "haiccing/base-package-runtime/link" }`, by the runtime's
+  internal handler (`exec.runtime.variant`): the `avro` layer is closed
+  to requests.
+- `links/<13 digits>.json`: a new record of the links layer's index
+  (`relink`, `mrepo-base-xpath`), its link at its mount point
+  (`mount`: `main/<name>`), its key the shortcut's: what is local to
+  this machine about it: its URI, the position that links to it
+  (`at`), how it came about (`deployed`), where it is (`folder`, from
+  this mrepo's own folder), the package it was deployed from, the
+  packages placed, its layers, the scripts placed, its runtime's
+  process, its commission, its service's state (completed in step 5).
 
 The link is the managing mrepo's, in forward visibility only. The
 install's registry, for its system administration, is the work
@@ -132,9 +130,6 @@ nothing of it inside this mrepo's folder.
 - The target lists no packages; its runtime does not start.
 - Its commission fails: `its commission failed: line <n>: ...`, nothing of
   it left.
-- Into a container: no haicc install beside the work folder; the
-  container not made, or not booted in time; the container's platform
-  refusing the deploy (`in the container: ...`). Nothing of it is left.
 
 ## Design
 

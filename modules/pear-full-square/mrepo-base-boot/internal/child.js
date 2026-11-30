@@ -18,12 +18,12 @@
 //   links     its shortcuts, in main beside it: main/<at>/.shortcuts.json,
 //             a list; the child is one entry, { mrepo, link }: what is
 //             needed to show the link: which mrepo, and the link's key
-//   local     what is local to this machine about it (where it is, the
-//             position that links to it, how it came about, the package
-//             it was deployed from, the packages placed, its layers, its
-//             runtime's process): its link's record in the links layer,
-//             by the link's key: links/<key>.json (local(key): its path);
-//             main replicates, this does not
+//   mount     its mount point, main/<at>: what its link is identified by
+//             in the links layer's index, where what is local to this
+//             machine about it is (where it is, the position that links
+//             to it, how it came about, the package it was deployed from,
+//             the packages placed, its layers, its runtime's process);
+//             main replicates, the index does not
 //   mrepo     its unique URI, a path: from the nearest namespace node
 //             above it down to it. A swarm names its namespace by its own
 //             name (swarms/swarm-1 a swarm: swarms/swarm-1/peer-1 is
@@ -35,7 +35,8 @@
 //             (a how-to's host deploying a swarm: its swarm's peers in
 //             its namespace). None above it: in its parent's namespace
 //             (local/host). Two segments at least, the first never local
-//   recorded  its link and what is local, as one record; null: not deployed
+//   recorded  its shortcut's entry and its link, as one record; null: not
+//             deployed
 //   exists    whether a node is there already without being this link:
 //             data in main at that position. The boot protocol cannot
 //             target that: refuse() throws then
@@ -52,7 +53,7 @@ import { existsSync, readdirSync, statSync } from 'bare-fs'
 import { join, dirname, relative } from 'bare-path'
 import { segmented, joined, within, ROOT } from 'mycelium-uri'
 import { MREPOS } from 'mrepo-base-request'
-import { shortcutOf, shortcutsAt, linked, linkPath, uriOf, namespaceOf, LOCAL } from 'mrepo-base-xpath'
+import { shortcutOf, shortcutsAt, linked, uriOf, namespaceOf, LOCAL, MAIN } from 'mrepo-base-xpath'
 
 export const NODE = '.node.json'
 // What a node's document says it is: { "kind": "swarm" }, a swarm.
@@ -146,7 +147,7 @@ export async function child (exec, segments) {
     folder: relative(dir, placed),
     node: `main/${at}/${NODE}`,
     links: shortcutOf(at),
-    local: linkPath,
+    mount: `${MAIN}/${at}`,
     mrepo,
     recorded: async () => { const l = await shortcut(); return l ? { ...l, ...(await linked(exec, l.link) ?? {}) } : null },
     exists,

@@ -17,7 +17,8 @@ import { join, dirname, resolve } from '../../modules/node_modules/bare-path/ind
 import os, { tmpdir } from '../../modules/node_modules/bare-os/index.js'
 import { fileURLToPath } from '../../modules/node_modules/bare-url/index.js'
 import { openRepo, p2pgitBackend } from '../../modules/pear-full-square/mycelium-git/index.js'
-import { asked, drop, nameOf, layer, OUTBOX_LAYER, latest, IDENTITY, SERVICE_STATE } from '../../modules/pear-full-square/mrepo-base-request/index.js'
+import { asked, drop, layer, OUTBOX_LAYER, IDENTITY, SERVICE_STATE, MANIFEST, HOOKS } from '../../modules/pear-full-square/mrepo-base-request/index.js'
+import { nameOf, latest } from '../../modules/pear-full-square/mycelium-topic-folder/index.js'
 import { ask, gitdirOf, viewOf } from '../../modules/pear-full-square/mrepo-base-runtime/index.js'
 
 const pkg = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -110,18 +111,22 @@ test('the boot: put in place, its runtime started, its hook run (the schema regi
     const store = join(work, 'packages', 'haiccing', 'base-package-runtime.bundle')
     t.is(statSync(store).ino, statSync(bundle).ino, 'the runtime\'s bundle: in the store, hard linked into the boot mrepo: one file')
     const repo = openRepo(p2pgitBackend(gitdirOf(work, 'boot'), { fs }))
-    t.alike(Object.keys(JSON.parse((await repo.read('/packages/manifest.json')).toString()).packages), LIST, 'its packages layer: the list, in order, the component last; only what is brought to the request')
+    t.alike((await latest(repo, MANIFEST)).value.packages.map(p => p.name), LIST, 'its packages manifest\'s latest: the list, in order, the component last; only what is brought to the request')
     t.absent((await repo.select('/packages/haiccing')).length, 'not the bytes')
     // its avro layer, laid in as it was built: no types (nothing preloaded), the runtime's variants
-    const POSITIONS = ['haicc/inbox', 'haicc/outbox', 'request/done', 'runtime/identity', 'runtime/service-state', 'runtime/hooks', 'request/pending/default', 'request/execute']
-    const avroOf = async r => [(await r.select('/avro/types/*/*/*')).length, ...await Promise.all(POSITIONS.map(p => r.read(`/avro/variants/${p}.json`).then(b => JSON.parse(b.toString()).type, () => null)))]
+    const POSITIONS = ['haicc/inbox', 'haicc/outbox', 'request/done', 'runtime/identity', 'runtime/service-state', 'runtime/hooks', 'protocols', 'packages/manifest', 'links', 'avro/types', 'avro/registry/link', 'request/pending/default', 'request/execute']
+    const avroOf = async r => [Object.keys((await latest(r, '/avro/types'))?.value?.types ?? {}).length, ...await Promise.all(POSITIONS.map(p => r.read(`/avro/variants/${p}.json`).then(b => JSON.parse(b.toString()).type, () => null)))]
     const RT = 'haiccing/base-package-runtime'
-    const LAID = [0, `${RT}/request/record`, `${RT}/request/record`, `${RT}/request/record`, `${RT}/identity/record`, 'haiccing/base-package-service/service-state/record', `${RT}/hook/script`, null, null]
+    const LAID = [0, `${RT}/request/record`, `${RT}/request/record`, `${RT}/request/record`, `${RT}/identity/record`, 'haiccing/base-package-service/service-state/record', `${RT}/hooks/record`, 'haiccing/base-package-protocol/active-protocols/record', 'haiccing/base-package-boot/package-manifest/record', `${RT}/link-index/record`, 'haiccing/base-component-avro-registry/held-types/record', `${RT}/link/record`, null, null]
     t.alike(await avroOf(repo), LAID, 'its avro layer: no types laid in, the runtime\'s variants at their positions (none for pending nor execute), there before its runtime\'s first record')
     // its identity: its identity topic's first record, at the boot's fixed build time
     const identity = await latest(repo, IDENTITY)
     t.alike([identity?.value, identity?.offset, identity?.timestamp, identity?.headers], [{ uri: 'local/boot' }, 1762732800000, '2025-11-10T00:00:00.000Z', { valueType: `${RT}/identity` }], 'its identity: the first record of /runtime/identity, its offset and timestamp the fixed build time')
     t.is(await latest(repo, SERVICE_STATE), null, 'no service state: the boot mrepo has no service')
+    // its laid records: by the clock from the fixed build time, the same every build
+    const hooks = await latest(repo, HOOKS)
+    t.alike([Object.keys(hooks.value.hooks), hooks.offset >= 1762732800000 && hooks.offset < 1762732800100], [['boot'], true], 'its hooks: one record, its boot hook, its offset from the fixed build time')
+    t.alike((await latest(repo, '/avro/registry/link')).value, { uri: 'local/avro-registry' }, 'its registry link: a laid record of its setup')
 
     // A request as the haicc command drops one: its line as typed, from the
     // terminal, its answer back; read from the outbox under its offset.
@@ -147,21 +152,22 @@ test('the boot: put in place, its runtime started, its hook run (the schema regi
     for (const n of await layer({ repo: rrepo }, 'request/done').list()) { const v = (await layer({ repo: rrepo }, 'request/done').read(n)).value; if (v.command === 'avro-registry/load') loaded.push([v.returned.status, v.returned.message]) }
     const m = /^Loaded: the schema registry holds the (\d+) types of the (\d+) packages in the sources, each a contract\.\nIn its main: (\d+) added, 0 written again/.exec(loaded[0]?.[1] ?? '')
     t.ok(loaded.length === 1 && loaded[0][0] === 'done' && m && m[1] === m[3] && Number(m[2]) > LIST.length, `its commission: every type of the packages in the sources (not only those placed) checked as a contract, strictly, into its main: ${loaded[0]?.[1].split('\n')[0]}`)
-    const inMain = (await rrepo.select('/main/*/*/*')).map(([p]) => p)
-    t.ok(inMain.length === Number(m?.[1]) && ['attachment', 'record', 'request'].every(n => inMain.includes(`/main/haiccing/base-package-runtime/${n}.avsc`)), 'its type data: in its main, a file a type at its URI, the runtime\'s three among them')
-    t.alike((await repo.select('/protocols/*')).map(([p]) => p.slice('/protocols/'.length)).filter(p => p !== '.layer.json').sort(), ['boot.json', 'haicc.json', 'info.json', 'protocol.json', 'runtime.json', 'warm-boot.json'], 'its protocols active')
+    const inMain = Object.keys((await latest(rrepo, '/main')).value.types)
+    t.ok(inMain.length === Number(m?.[1]) && ['attachment', 'record', 'request'].every(n => inMain.includes(`haiccing/base-package-runtime/${n}`)), 'its type data: in its main, one topic, the types held by URI, the runtime\'s three among them')
+    t.alike(Object.keys((await latest(repo, '/protocols')).value.protocols).sort(), ['boot', 'haicc', 'info', 'protocol', 'runtime', 'warm-boot'], 'its protocols active: the active protocols\' latest record')
 
     // a child deployed by a command at the root: the runtime package, on its own
     const host = viewOf(work, 'local/host')
     const first = await typed('boot/deploy host haiccing/base-package-runtime')
     const h = await ask({ repo: host, op: 'status' })
-    t.alike([first?.returned.status, first?.returned.message, first?.form.uri], ['done', `Deployed host as local/host, from haiccing/base-package-runtime.\n5 packages placed.\nIts runtime is running, pid ${h?.pid}.\nIts commission is done.\nIts service is started.`, ['main', 'host']], 'boot/deploy host: what it says; its URI the layer, then what was written')
+    t.alike([first?.returned.status, first?.returned.message, first?.form.uri], ['done', `Deployed host as local/host, from haiccing/base-package-runtime.\n4 packages placed.\nIts runtime is running, pid ${h?.pid}.\nIts commission is done.\nIts service is started.`, ['main', 'host']], 'boot/deploy host: what it says; its URI the layer, then what was written')
     t.alike(first.processing.changed.map(c => c.target).sort(), ['links', 'main'], 'what it changed here: its link, its node')
     t.alike([h?.repository.name, h?.repository.uri], ['host', 'local/host'], 'placed by its unique URI beside the boot mrepo, its runtime running, knowing its own unique URI')
     t.alike(await avroOf(openRepo(p2pgitBackend(join(host, '.git'), { fs }))), LAID, 'the child\'s avro layer: the same, laid in by its deploy')
     const [shortcut] = JSON.parse((await repo.read('/main/host/.shortcuts.json')).toString())
-    const link = JSON.parse((await repo.read(`/links/${shortcut.link}.json`)).toString())
-    t.alike([shortcut.mrepo, link.uri, link.at, link.how, link.package, link.runtime?.pid, link.commission, link.service], ['local/host', 'local/host', 'host', 'deployed', 'haiccing/base-package-runtime', h.pid, 'done', 'started'], 'its shortcut in main, its link\'s record in the links layer: what is local about it')
+    const link = (await latest(repo, '/links')).value.links.find(l => l.mount === 'main/host')
+    t.alike([shortcut.mrepo, link.key, link.uri, link.at, link.how, link.package, link.runtime?.pid, link.commission, link.service], ['local/host', shortcut.link, 'local/host', 'host', 'deployed', 'haiccing/base-package-runtime', h.pid, 'done', 'started'], 'its shortcut in main, its link in the links layer\'s index at its mount point: what is local about it')
+    t.alike(JSON.parse((await repo.read('/avro/variants/main/host.json')).toString()), { type: `${RT}/link` }, 'the variant at its mount point: link')
 
     // a command at its position: sent on at its shortcut, a request of its own there
     const ran = await typed('haicc host runtime/run . packages/haiccing/base-package-runtime/test/validate-in-situ')
@@ -193,7 +199,8 @@ test('the boot: put in place, its runtime started, its hook run (the schema regi
     // the boot run again: what is there kept
     const again = boot(work, [`--sources=folder:${SOURCES}`])
     t.alike([again.code, again.lines[1], again.lines.at(-1)], [0, `local/boot is built already, at ${dir}: left as it is.`, `Booted: local/boot is running, pid ${s.pid}, at ${work}.`], 'run again: built already, its runtime the one running, kept')
-    t.ok(again.lines[2].includes(', as they were;'), 'its packages as they were: nothing committed')
+    t.ok(again.lines[2].startsWith(`Placed its ${LIST.length} packages`), 'its packages placed again, its list its manifest\'s latest')
+    t.is((await repo.select(`${MANIFEST}/*`)).length, 2, 'the manifest appended, each boot')
     t.ok((await ask({ repo: dir, op: 'stop' }))?.stopping, 'stopped')
     for (let i = 0; i < 100 && alive(s.pid); i++) await wait(100)
     t.absent(alive(s.pid))

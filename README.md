@@ -41,12 +41,17 @@ then its outcome, the last line.
 1. **The boot mrepo built** the first time into `<work>/mrepos/boot/`, as
    any mrepo is: this component's list fetched into the work folder's
    store, `<work>/packages/`, and laid in, each package's part of the
-   structure in order; its identity written, `local/boot`, the first
-   record of its identity topic (`/runtime/identity`) at the boot's fixed
-   build time, so every build of the same structure is the same commits.
+   structure in order, its laid records (its hooks, its registry link,
+   its links' index) given their offsets by a clock from the boot's
+   fixed build time (`lay`'s clock); its identity written, `local/boot`,
+   the first record of its identity topic (`/runtime/identity`) at the
+   same time, so every build of the same structure is the same commits.
    There already: left as it is.
-2. **Its packages put in place**: each hard linked individually into `<work>/mrepos/boot/packages/`; the list,
-   hashes, sources and store committed; their scripts placed.
+2. **Its packages put in place**: the list laid, on a first boot; after,
+   its packages manifest's latest; each hard linked individually into
+   `<work>/mrepos/boot/packages/`; the manifest (the list, hashes,
+   sources and store) appended as a record of its topic, each boot;
+   their scripts placed.
 3. **Its runtime started**, from its own `packages/`, by its directory, on
    the Bare that ran the boot, as its own process. It runs until
    stopped; running already: kept.
@@ -79,8 +84,7 @@ The outcome: `Booted: local/boot is running, pid <pid>, at <work>.`, exit
   `boot` hook, run by its runtime each time it starts, deploys the
   schema registry, activates its protocols (the warm boot's among
   them) and extracts its info.
-- **Only what is brought to the request** is in its list for now: the
-  help, haici and crud protocols come back as their packages are.
+- **Only what is brought to the request** is in its list for now.
 - **The work folder sorted first**: the boot program makes `mrepos/`,
   the install's registry (every mrepo placed there by its unique URI,
   kept by `boot/deploy` and `boot/teardown`), and `scripts/`, where a

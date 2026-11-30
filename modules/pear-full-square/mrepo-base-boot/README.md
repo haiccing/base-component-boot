@@ -50,8 +50,9 @@ it is that swarm's peer, `<swarm>/<name>` (`mrepos/swarm-1/peer-1`); a
 `mrepos/haiccing/base-package-crud/howto/query/boot`). No unique URI is a
 prefix of another's: no mrepo's folder inside another's.
 The parent holds a node for it in its `main`, a shortcut: which mrepo,
-and the link's key; and the link's record in its `links` layer, by that
-key: what this machine knows of it (where it is, the position that
+and the link's key, the variant there naming `link`; and the link in its
+`links` layer's index, at its mount point (`main/<position>`): what this
+machine knows of it (where it is, the position that
 links to it, how it came about, its package, what runs it): the
 managing mrepo's, in forward visibility only. The install's registry,
 for its system administration, is the work folder's `mrepos/` itself:

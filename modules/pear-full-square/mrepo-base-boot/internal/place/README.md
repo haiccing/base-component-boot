@@ -1,6 +1,6 @@
 # place
 
-Puts an mrepo's packages in place and commits their list into its packages layer.
+Puts an mrepo's packages in place and appends their manifest to its packages layer.
 
 Each listed package is fetched into the store, then hard linked into
 `<dir>/packages/`, the bundle and each addon individually: the mrepo runs
@@ -13,8 +13,12 @@ returns them; `list` the packages, `<org>/<package>`.
 
 ## Returns
 
-`{ packages: { <org>/<package>: { sha256, id, entries, addons } }, committed }`.
-`committed` is false when the manifest is unchanged.
+`{ packages: [{ name, sha256, id, entries, addons }] }`, in deploy
+order: the packages manifest's (`/packages/manifest`, a
+`package-manifest`, base-package-boot's type: its packages, the
+sources, the store), its next record appended and committed at each
+place, a repeat too (identical records allowed: `base-docs-avro`,
+"Offsets independent of commits").
 
 ## Errors
 
