@@ -30,7 +30,11 @@ the tests: `boot.test.js`. It leaves nothing running.
      position (its repository there, its commission loading its type
      data into its `main`, every type a contract), its protocols
      activated, its info extracted; its `avro` layer and a child's
-     holding the runtime's three essential types;
+     holding no types (nothing preloaded) and the runtime's variants at
+     their positions (the three request topics, the runtime layer's
+     identity, service state and hooks; none for pending nor execute);
+     its identity, its identity topic's first record at the boot's fixed
+     build time; no service state;
    - requests dropped into its inbox as the `haicc` command drops them:
      `haicc/mrepos`; `boot/deploy host <the runtime package>`: what it
      says, placed by its unique URI beside the boot mrepo, its runtime

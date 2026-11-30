@@ -7,6 +7,7 @@ import { build } from '../build/index.js'
 import { parseSource } from '../fetch/index.js'
 import { lay } from '../lay/index.js'
 import { place } from '../place/index.js'
+import { identityRecord, pathOf, IDENTITY } from 'mrepo-base-request'
 
 // A package is named fully qualified, <org>/<package>, always: no
 // organisation is assumed (base-docs-haicc, "Platforms").
@@ -35,8 +36,13 @@ export async function install (exec, { store, sources, target, dir, uri, laid = 
   const tmp = mkdtempSync(join(tmpdir(), 'install-'))
   try {
     const { list } = await exec.step('lay', r => `The list of ${target} laid: ${r.list.length} ${r.list.length === 1 ? 'package' : 'packages'}.`, async () => lay({ store, sources, target, into: tmp }))
-    // Its identity, in its runtime layer (where it has one): its unique URI.
-    if (existsSync(join(tmp, 'runtime', '.layer.json'))) writeFileSync(join(tmp, 'runtime', 'mrepo.json'), JSON.stringify({ uri }, null, 2) + '\n')
+    // Its identity, in its runtime layer (where it has one): its unique URI,
+    // the first record of its identity topic, made now.
+    if (existsSync(join(tmp, 'runtime', '.layer.json'))) {
+      const rec = identityRecord(uri)
+      mkdirSync(join(tmp, IDENTITY.slice(1)), { recursive: true })
+      writeFileSync(join(tmp, pathOf(IDENTITY, rec.offset).slice(1)), JSON.stringify(rec, null, 2) + '\n')
+    }
     if (laid) laid(tmp)
     mkdirSync(dirname(dir), { recursive: true })
     const { layers } = await exec.step('build', r => `Its repository built at ${dir}: ${Object.keys(r.layers).length} layers.`, () => build({ from: tmp, dir, setting: false }))

@@ -17,7 +17,7 @@ import { join, dirname, resolve } from '../../modules/node_modules/bare-path/ind
 import os, { tmpdir } from '../../modules/node_modules/bare-os/index.js'
 import { fileURLToPath } from '../../modules/node_modules/bare-url/index.js'
 import { openRepo, p2pgitBackend } from '../../modules/pear-full-square/mycelium-git/index.js'
-import { asked, drop, nameOf, layer, OUTBOX_LAYER } from '../../modules/pear-full-square/mrepo-base-request/index.js'
+import { asked, drop, nameOf, layer, OUTBOX_LAYER, latest, IDENTITY, SERVICE_STATE } from '../../modules/pear-full-square/mrepo-base-request/index.js'
 import { ask, gitdirOf, viewOf } from '../../modules/pear-full-square/mrepo-base-runtime/index.js'
 
 const pkg = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -112,10 +112,16 @@ test('the boot: put in place, its runtime started, its hook run (the schema regi
     const repo = openRepo(p2pgitBackend(gitdirOf(work, 'boot'), { fs }))
     t.alike(Object.keys(JSON.parse((await repo.read('/packages/manifest.json')).toString()).packages), LIST, 'its packages layer: the list, in order, the component last; only what is brought to the request')
     t.absent((await repo.select('/packages/haiccing')).length, 'not the bytes')
-    // its avro layer: the runtime's three essential types, laid in as it was built
-    const essential = async r => Promise.all(['record', 'request', 'attachment'].map(n => r.read(`/avro/types/haiccing/base-package-runtime/${n}.avsc`).then(b => JSON.parse(b.toString()).name, () => null)))
-    const ESSENTIAL = ['haiccing.basePackageRuntime.record', 'haiccing.basePackageRuntime.request', 'haiccing.basePackageRuntime.attachment']
-    t.alike(await essential(repo), ESSENTIAL, 'its avro layer: the three essential types at their URIs, there before its runtime\'s first record')
+    // its avro layer, laid in as it was built: no types (nothing preloaded), the runtime's variants
+    const POSITIONS = ['haicc/inbox', 'haicc/outbox', 'request/done', 'runtime/identity', 'runtime/service-state', 'runtime/hooks', 'request/pending/default', 'request/execute']
+    const avroOf = async r => [(await r.select('/avro/types/*/*/*')).length, ...await Promise.all(POSITIONS.map(p => r.read(`/avro/variants/${p}.json`).then(b => JSON.parse(b.toString()).type, () => null)))]
+    const RT = 'haiccing/base-package-runtime'
+    const LAID = [0, `${RT}/request/record`, `${RT}/request/record`, `${RT}/request/record`, `${RT}/identity/record`, 'haiccing/base-package-service/service-state/record', `${RT}/hook/script`, null, null]
+    t.alike(await avroOf(repo), LAID, 'its avro layer: no types laid in, the runtime\'s variants at their positions (none for pending nor execute), there before its runtime\'s first record')
+    // its identity: its identity topic's first record, at the boot's fixed build time
+    const identity = await latest(repo, IDENTITY)
+    t.alike([identity?.value, identity?.offset, identity?.timestamp, identity?.headers], [{ uri: 'local/boot' }, 1762732800000, '2025-11-10T00:00:00.000Z', { valueType: `${RT}/identity` }], 'its identity: the first record of /runtime/identity, its offset and timestamp the fixed build time')
+    t.is(await latest(repo, SERVICE_STATE), null, 'no service state: the boot mrepo has no service')
 
     // A request as the haicc command drops one: its line as typed, from the
     // terminal, its answer back; read from the outbox under its offset.
@@ -152,7 +158,7 @@ test('the boot: put in place, its runtime started, its hook run (the schema regi
     t.alike([first?.returned.status, first?.returned.message, first?.form.uri], ['done', `Deployed host as local/host, from haiccing/base-package-runtime.\n5 packages placed.\nIts runtime is running, pid ${h?.pid}.\nIts commission is done.\nIts service is started.`, ['main', 'host']], 'boot/deploy host: what it says; its URI the layer, then what was written')
     t.alike(first.processing.changed.map(c => c.target).sort(), ['links', 'main'], 'what it changed here: its link, its node')
     t.alike([h?.repository.name, h?.repository.uri], ['host', 'local/host'], 'placed by its unique URI beside the boot mrepo, its runtime running, knowing its own unique URI')
-    t.alike(await essential(openRepo(p2pgitBackend(join(host, '.git'), { fs }))), ESSENTIAL, 'the child\'s avro layer: the same three, laid in by its deploy')
+    t.alike(await avroOf(openRepo(p2pgitBackend(join(host, '.git'), { fs }))), LAID, 'the child\'s avro layer: the same, laid in by its deploy')
     const [shortcut] = JSON.parse((await repo.read('/main/host/.shortcuts.json')).toString())
     const link = JSON.parse((await repo.read(`/links/${shortcut.link}.json`)).toString())
     t.alike([shortcut.mrepo, link.uri, link.at, link.how, link.package, link.runtime?.pid, link.commission, link.service], ['local/host', 'local/host', 'host', 'deployed', 'haiccing/base-package-runtime', h.pid, 'done', 'started'], 'its shortcut in main, its link\'s record in the links layer: what is local about it')

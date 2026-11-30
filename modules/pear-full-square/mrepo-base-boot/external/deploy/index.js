@@ -3,7 +3,7 @@ import fs, { existsSync, rmSync } from 'bare-fs'
 import { openRepo, p2pgitBackend } from 'mycelium-git'
 import { join } from 'bare-path'
 import { start, stop, commissioned, decommission } from 'mrepo-base-runtime'
-import { guid, SCRIPTS } from 'mrepo-base-request'
+import { guid, SCRIPTS, latest, SERVICE_STATE } from 'mrepo-base-request'
 import { install, origin, targetOf } from '../../internal/install/index.js'
 import { placeScripts } from '../../internal/fetch/index.js'
 import { child } from '../../internal/child.js'
@@ -87,8 +87,8 @@ export async function deploy (exec, { uri, args = [], flags = {} }, { link: kept
       if (!done || done.state === 'failed') throw new Error(`its commission failed: ${done?.error ?? 'its runtime gone'} (${target}, nothing of it left)`)
       record.commission = done.state
       // its service's state as its commission left it, said with the deploy
-      // catch: no service state there: none to say
-      record.service = await openRepo(p2pgitBackend(join(c.dir, '.git'), { fs })).read('/runtime/service.json').then(b => JSON.parse(b.toString()).state ?? null, () => null)
+      // (none: it has no service state)
+      record.service = (await latest(openRepo(p2pgitBackend(join(c.dir, '.git'), { fs })), SERVICE_STATE))?.value?.state ?? null
     } else exec.log('verbose', 'no runtime', `${target} brings no runtime: none started.`)
     write()
   } catch (err) {

@@ -41,6 +41,13 @@ extraction reads the store.
 - **The link to the schema registry, the same** (`avro/registry/`,
   `isRegistryLink`): a package's setup, laid in from the last package
   only; the registry component carries none, so the registry has none.
+- **A laid record, stamped as it is laid** (`laidRecord`): a JSON file
+  under `runtime/` that is a record not yet in its topic (a string
+  `topic`, `offset` null, a string `headers.valueType`), the first record
+  of a topic a package lays (`runtime/service-state/first.json`), is
+  given its offset by the mrepo's clock (`stamp`, `tick`) and written as
+  `<its folder>/<13 digits>.json`, its timestamp kept, when it was
+  written in the package. Every other file as it is.
 - **A list ends with its own package**, so that the two say the same.
 - **A documentation package**, marked `docs` in its manifest entry,
   brings no structure. READMEs are never laid in.
@@ -51,3 +58,4 @@ extraction reads the store.
   runtime config.
 - `isRegistryLink(path)`: whether it is the link to the schema registry,
   `avro/registry/`.
+- `laidRecord(path, bytes)`: the record a file is, laid, or null.

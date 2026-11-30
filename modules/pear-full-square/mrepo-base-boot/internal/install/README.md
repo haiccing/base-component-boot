@@ -14,8 +14,10 @@ The runtime is not started here: that is the caller's.
   them.
 - `target`: the package whose list the mrepo is made of, `<org>/<package>`.
 - `dir`: the mrepo's folder. It must not be there.
-- `uri`: the mrepo's unique URI, written into its runtime layer
-  (`/runtime/mrepo.json`), where it has one.
+- `uri`: the mrepo's unique URI, written into its runtime layer, where
+  it has one: the first record of its identity topic,
+  `/runtime/identity/<13 digits>.json` (`mrepo-base-request`'s
+  `identityRecord`, made now: its offset and timestamp the same time).
 - `laid`: optional, `(folder) => {}`: called with the structure laid in,
   before it is built, to change it.
 
