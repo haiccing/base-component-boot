@@ -160,9 +160,12 @@ test('the boot: put in place, its runtime started, its hook run (the schema regi
     // a command at its position: sent on at its shortcut, a request of its own there
     const ran = await typed('haicc host runtime/run . packages/haiccing/base-package-runtime/test/validate-in-situ')
     t.alike([ran?.returned.status, ran?.returned.message.split('\n')[0]], ['done', 'Passed: /test/validate-in-situ of haiccing/base-package-runtime, 3 units.'], `its validation tests, run in it: passed: ${ran?.returned.message.split('\n').slice(1).join(' / ')}`)
-    t.alike([ran.processing.sent.at, ran.processing.sent.mrepo, ran.processing.waiting, ran.processing.log], ['host', 'local/host', null, []], 'sent on: the request it became linked (its mrepo, its offset there); what happened to it there not copied')
-    const there = (await layer({ repo: openRepo(p2pgitBackend(join(host, '.git'), { fs })) }, 'request/done').read(nameOf(ran.processing.sent.offset))).value
-    t.alike([there.command, there.from, there.to, there.reply, there.origin, there.returned], ['runtime/run . packages/haiccing/base-package-runtime/test/validate-in-situ', 'local/boot', 'local/host', `/local/boot/execute/${nameOf(ran.offset)}`, ran.offset, ran.returned], 'found there by the link: a request of its own, asked by the boot mrepo for this one; what it returned this one\'s answer')
+    t.alike([ran.sent.at, ran.sent.mrepo, ran.sent.folder, ran.processing.waiting, ran.processing.log], ['host', 'local/host', link.folder, null, []], 'sent on: where its subrequest went (its mrepo, its folder, its confirmation there); what happened to it there not copied')
+    const there = (await layer({ repo: openRepo(p2pgitBackend(join(host, '.git'), { fs })) }, 'request/done').read(nameOf(ran.sent.offset))).value
+    t.alike([there.command, there.from, there.to, there.reply, there.parent, there.returned], ['runtime/run . packages/haiccing/base-package-runtime/test/validate-in-situ', 'local/boot', 'local/host', '/local/host/haicc/outbox', { mrepo: 'local/boot', number: ran.number }, ran.returned], 'found there by the link: a subrequest of its own, asked by the boot mrepo for this one, its parent this one, its answer in its own outbox; what it returned this one\'s answer, back through the boot mrepo\'s inbox')
+    const back = []
+    for (const n of await layer({ repo }, 'request/done').list()) { const v = (await layer({ repo }, 'request/done').read(n)).value; if (v.parent?.number === ran.number && v.parent.mrepo === 'local/boot') back.push(v.returned) }
+    t.alike(back, [ran.returned], 'its continuation: pushed on the boot mrepo\'s inbox once, kept in its request/done')
     const info = await typed('haicc host info/get')
     t.alike([info?.returned.status, info?.returned.message.split('\n')[0]], ['done', '.: The mrepo runtime: the engine every mrepo runs on.'], 'its info, extracted by its commission: the page asked for, said')
     const dry = await typed('runtime/run . packages/haiccing/base-package-runtime/test/full dry-run')
