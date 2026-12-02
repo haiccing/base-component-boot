@@ -60,7 +60,10 @@ its end by who wants all of it; `metadata()` says the request as data.
 writes addresses) reads the
 layer as it is stored. `logical` reads a topic as its records: the
 layer itself, or the first of the URI's plain leading names whose
-variant names records; its node set fixed
+variant names records (its variant looked up at each position before
+its folder is required: a topic whose folder is not there yet reads as
+a topic with no record, not a plain tree; an absent layer, a request
+with nothing in it); its node set fixed
 by the topic's latest offset now (one physical query, logged as a batch
 is, `fixes: true`), its batches from that structure's generator, the
 latest first; each found at its address, `<topic>/*[@offset=<offset>]`

@@ -265,7 +265,7 @@ test('history: an XPathRequest\'s whole history, a topic\'s reading and a plain 
   t.alike(plain.complete(), p, 'completed once: its history the same after')
 })
 
-test('a flat topic by its variant: its records in its folder itself, the latest first; a field of each; no variant, a folder', async (t) => {
+test('a flat topic by its variant: its records in its folder itself, the latest first; a field of each; no variant, a folder; its folder absent, a topic with no record', async (t) => {
   const record = (offset, state) => ({ topic: '/runtime/service-state', offset, headers: { valueType: 'haiccing/base-package-service/service-state' }, value: { state } })
   const stored = {
     'runtime/.layer.json': { mode: 'atomic' },
@@ -294,4 +294,14 @@ test('a flat topic by its variant: its records in its folder itself, the latest 
   const index = await result(context(links), ['links', '*'], { mode: 'logical' })
   const [now] = await index.take(1)
   t.alike([now.at, (await now.content()).value.links, index.metadata().physical.type], ['*[@offset=1795400000002]', [{ uri: 'local/host' }], 'topic-folder'], 'a flat topic that is its layer: its latest first')
+  // a topic whose folder is not there yet, its variant laid: a topic with no record, not a plain tree
+  const laidOnly = { 'runtime/.layer.json': { mode: 'atomic' }, 'runtime/identity/1795400000001.json': { offset: 1795400000001, value: {} }, 'avro/variants/runtime/hooks.json': { type: 'haiccing/base-package-runtime/hooks/record' }, 'avro/variants/avro/registry/link.json': { type: 'haiccing/base-package-runtime/link/record' }, 'avro/.layer.json': { mode: 'atomic' } }
+  const hooks = await result(context(laidOnly), ['runtime', 'hooks/*'], { mode: 'logical' })
+  t.alike([hooks.metadata().logical.mode, hooks.metadata().physical.type, await hooks.all()], ['logical', 'topic-folder', []], 'its folder absent: a topic, nothing in it')
+  const deep = await result(context(laidOnly), ['avro', 'registry/link/*'], { mode: 'logical' })
+  t.alike([deep.metadata().logical.mode, await deep.all()], ['logical', []], 'two levels absent: a topic all the same')
+  const bare = await result(context(laidOnly), ['runtime', 'notes/*'], { mode: 'logical' })
+  t.alike([bare.metadata().logical.mode, await bare.all()], ['physical', []], 'no variant, no folder: a plain tree, nothing in it')
+  const noLayer = await result(context(laidOnly), ['protocols', '*'], { mode: 'logical' })
+  t.alike(await noLayer.all(), [], 'an absent layer: none')
 })
