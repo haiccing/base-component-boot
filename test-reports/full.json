@@ -1,8 +1,8 @@
 {
   "package": "haiccing/base-component-boot",
-  "content": "b0020aff6a41744317c2beb6d4b63de794434cd275999c5095a9806a71894b99",
+  "content": "9c1fdd806d3781f41a72f5b8b586704593be5f52bebcc5a215b346ebf9232599",
   "bare": "v1.36.0",
-  "date": "2026-12-02T07:30:09.070Z",
+  "date": "2026-12-02T12:04:26.632Z",
   "set": "full",
   "ok": true,
   "units": [
@@ -92,8 +92,8 @@
         "total": 14
       },
       "asserts": {
-        "passed": 95,
-        "total": 95
+        "passed": 97,
+        "total": 97
       },
       "failures": []
     },
@@ -144,8 +144,8 @@
         "total": 12
       },
       "asserts": {
-        "passed": 129,
-        "total": 129
+        "passed": 124,
+        "total": 124
       },
       "failures": []
     },
@@ -153,12 +153,12 @@
       "unit": "/test/modules/pear-full-square/mycelium-avro",
       "ok": true,
       "tests": {
-        "passed": 11,
-        "total": 11
+        "passed": 12,
+        "total": 12
       },
       "asserts": {
-        "passed": 86,
-        "total": 86
+        "passed": 91,
+        "total": 91
       },
       "failures": []
     },
@@ -209,8 +209,8 @@
         "total": 22
       },
       "asserts": {
-        "passed": 217,
-        "total": 217
+        "passed": 215,
+        "total": 215
       },
       "failures": []
     },
