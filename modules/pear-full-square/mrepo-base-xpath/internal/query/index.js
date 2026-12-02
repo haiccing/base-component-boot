@@ -157,8 +157,11 @@ export async function query (exec, uri, { mode = 'physical', ascending = false, 
     if (mode === 'logical') {
       const variants = await variantsOf(exec)
       let [node, at] = [root, []]
-      // (a folder, whatever holds it: a tree, a layer's branches)
-      for (let i = 0; node && node.type !== 'blob'; i++) {
+      // (a folder, whatever holds it: a tree, a layer's branches; walked on
+      // by plain names through folders that are absent, so a topic whose
+      // folder is not there yet, its variant laid, is a topic with no
+      // record, not a plain tree)
+      for (let i = 0; !node || node.type !== 'blob'; i++) {
         // a position whose variant names records: a topic, its storage by
         // its type (a stream's record, stream/record: in folders by its
         // offset's digits; any other: a flat topic, in its folder itself)
@@ -168,7 +171,7 @@ export async function query (exec, uri, { mode = 'physical', ascending = false, 
           break
         }
         if (i >= steps.length || !isName(steps[i])) break
-        node = (await listing(node))?.find(([n]) => n === steps[i])?.[1] ?? null
+        node = node ? (await listing(node))?.find(([n]) => n === steps[i])?.[1] ?? null : null
         at = [...at, steps[i]]
       }
     }

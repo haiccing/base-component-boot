@@ -46,6 +46,8 @@ the tests: `boot.test.js`. It leaves nothing running.
      `request/done`; `haicc host info/get`;
    - the runtime protocol here: a dry run of the runtime's `test/full`
      (its `types` unit among them); a position that is not there; a
+     peer's URI (one with a slash), dispatch not active here: its
+     active protocols read through `exec.xpath`, no node there; a
      protocol not brought to the request yet;
    - `boot/redeploy host` (the old runtime ended, a new one, the link's
      key kept), deployed again (a repeat), `boot/teardown host`;

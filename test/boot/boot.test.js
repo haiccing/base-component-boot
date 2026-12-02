@@ -183,6 +183,8 @@ test('the boot: put in place, its runtime started, its hook run (the schema regi
     const dry = await typed('runtime/run . packages/haiccing/base-package-runtime/test/full dry-run')
     t.alike(dry?.returned.message.split('\n').slice(0, 7), ['Would run at /test/full of haiccing/base-package-runtime, nothing run:', '/test/start', '/test/types', '/test/deployed', '/test/info', '/test/code', '/test/mrepo'], 'the runtime protocol here: a dry run says what would run, its types among them')
     t.is((await typed('haicc nowhere info/get'))?.returned.message, 'Failed, nothing of it kept.\nhaicc nowhere: no node there', 'a position that is not there: failed, said')
+    // a URI with a slash: goto asks whether dispatch is active, the active protocols read through exec.xpath (activeOf); it is not here
+    t.is((await typed('haicc nowhere/far info/get'))?.returned.message, 'Failed, nothing of it kept.\nhaicc nowhere/far: no node there', 'a peer\'s URI, dispatch not active: its active protocols read through exec.xpath, no node there, said')
     t.is((await typed('crud/read .'))?.returned.message, 'Refused, nothing run.\nno protocol: crud (boot, haicc, info, protocol, runtime, warm-boot)', 'a protocol not brought to the request yet: not here, said with those that are')
 
     // redeployed, torn down
