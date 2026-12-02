@@ -164,9 +164,9 @@ test('the boot: put in place, its runtime started, its hook run (the schema regi
     t.alike(first.processing.changed.map(c => c.target).sort(), ['links', 'main'], 'what it changed here: its link, its node')
     t.alike([h?.repository.name, h?.repository.uri], ['host', 'local/host'], 'placed by its unique URI beside the boot mrepo, its runtime running, knowing its own unique URI')
     t.alike(await avroOf(openRepo(p2pgitBackend(join(host, '.git'), { fs }))), LAID, 'the child\'s avro layer: the same, laid in by its deploy')
-    const [shortcut] = JSON.parse((await repo.read('/main/host/.shortcuts.json')).toString())
+    const shortcut = JSON.parse((await repo.read('/avro/shortcuts/main/host.json')).toString())
     const link = (await latest(repo, '/links')).value.links.find(l => l.mount === 'main/host')
-    t.alike([shortcut.mrepo, link.key, link.uri, link.at, link.how, link.package, link.runtime?.pid, link.commission, link.service], ['local/host', shortcut.link, 'local/host', 'host', 'deployed', 'haiccing/base-package-runtime', h.pid, 'done', 'started'], 'its shortcut in main, its link in the links layer\'s index at its mount point: what is local about it')
+    t.alike([shortcut, link.uri, link.at, link.how, link.package, link.runtime?.pid, link.commission, link.service, await repo.find('/main/host/.shortcuts.json'), (await repo.find('/main/host/.keep'))?.length, await repo.find('/main/host/.node.json')], [{ mrepo: 'local/host' }, 'local/host', 'host', 'deployed', 'haiccing/base-package-runtime', h.pid, 'done', 'started', null, 0, null], 'its shortcut in the avro layer, its link in the links layer\'s index at its mount point: what is local about it; in main its folder alone, kept by an empty .keep')
     t.alike(JSON.parse((await repo.read('/avro/variants/main/host.json')).toString()), { type: `${RT}/link` }, 'the variant at its mount point: link')
 
     // a command at its position: sent on at its shortcut, a request of its own there
@@ -185,6 +185,12 @@ test('the boot: put in place, its runtime started, its hook run (the schema regi
     t.is((await typed('haicc nowhere info/get'))?.returned.message, 'Failed, nothing of it kept.\nhaicc nowhere: no node there', 'a position that is not there: failed, said')
     // a URI with a slash: goto asks whether dispatch is active, the active protocols read through exec.xpath (activeOf); it is not here
     t.is((await typed('haicc nowhere/far info/get'))?.returned.message, 'Failed, nothing of it kept.\nhaicc nowhere/far: no node there', 'a peer\'s URI, dispatch not active: its active protocols read through exec.xpath, no node there, said')
+    // a URI through the link, a rest left: the chunk ends there, the rest sent on as a haicc there;
+    // the child (the runtime package alone) has no haicc protocol: refused there, said
+    const far = await typed('haicc host/nowhere info/get')
+    t.alike([far?.returned.status, far?.returned.message, far?.sent?.mrepo], ['failed', 'Refused, nothing run.\nno action: haicc (haicc has no default action)', 'local/host'], `a URI through the link: crossed, the rest sent on as a haicc there, refused by the child: ${far?.returned.message}`)
+    // goto alone: the positions it selects, the link's own among them, nothing crossed
+    t.alike([(await typed('haicc host'))?.returned.message, (await typed('haicc *'))?.returned.message.split('\n').includes('host')], ['host', true], 'haicc host alone: its position; a selection: the link listed with the rest')
     t.is((await typed('crud/read .'))?.returned.message, 'Refused, nothing run.\nno protocol: crud (boot, haicc, info, protocol, runtime, warm-boot)', 'a protocol not brought to the request yet: not here, said with those that are')
 
     // redeployed, torn down
@@ -192,10 +198,10 @@ test('the boot: put in place, its runtime started, its hook run (the schema regi
     const h2 = await ask({ repo: host, op: 'status' })
     t.alike([re?.returned.status, re?.returned.message.split('\n').slice(0, 2)], ['done', [`Torn down host (local/host): its runtime stopped, pid ${h.pid}, its folder removed, its link out.`, 'Deployed host as local/host, from haiccing/base-package-runtime.']], 'boot/redeploy host: torn down, deployed again from the package it was deployed from')
     t.ok(h2?.pid && h2.pid !== h.pid && !alive(h.pid), 'the old runtime ended, a new one running')
-    t.is(JSON.parse((await repo.read('/main/host/.shortcuts.json')).toString())[0].link, shortcut.link, 'the link keeps its key')
+    t.alike(JSON.parse((await repo.read('/avro/shortcuts/main/host.json')).toString()), shortcut, 'linked again: its shortcut')
     t.is((await typed('boot/deploy host haiccing/base-package-runtime'))?.returned.message, 'host is deployed already, as local/host, from haiccing/base-package-runtime: nothing done.', 'deployed again: a repeat, said')
     const down = await typed('boot/teardown host')
-    t.alike([down?.returned.message, existsSync(host), alive(h2.pid), await repo.find('/main/host/.shortcuts.json')], [`Torn down host (local/host): its runtime stopped, pid ${h2.pid}, its folder removed, its link out.`, false, false, null], 'boot/teardown host: its runtime ended, its folder and its shortcut gone')
+    t.alike([down?.returned.message, existsSync(host), alive(h2.pid), await repo.find('/avro/shortcuts/main/host.json'), await repo.find('/avro/variants/main/host.json'), await repo.find('/main/host/.keep')], [`Torn down host (local/host): its runtime stopped, pid ${h2.pid}, its folder removed, its link out.`, false, false, null, null, null], 'boot/teardown host: its runtime ended, its folder, its shortcut, its variant and its .keep in main gone')
     t.alike((await p2pgitBackend(gitdirOf(work, 'boot'), { fs }).listBranches()).map(([b]) => b).filter(b => b.startsWith('execute/')), [], 'no request branch left')
 
     // the boot run again: what is there kept

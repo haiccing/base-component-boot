@@ -3,15 +3,14 @@ import fs, { existsSync, rmSync } from 'bare-fs'
 import { openRepo, p2pgitBackend } from 'mycelium-git'
 import { join } from 'bare-path'
 import { start, stop, commissioned, decommission } from 'mrepo-base-runtime'
-import { guid, SCRIPTS, SERVICE_STATE } from 'mrepo-base-request'
+import { SCRIPTS, SERVICE_STATE, latestOf } from 'mrepo-base-request'
 import { latest, pathOf } from 'mycelium-topic-folder'
-import { relink, LINKS, LINK_TYPE } from 'mrepo-base-xpath'
+import { relinked, LINKS } from 'mrepo-base-xpath'
 import { install, origin, targetOf } from '../../internal/install/index.js'
 import { placeScripts } from '../../internal/fetch/index.js'
 import { child } from '../../internal/child.js'
 
-// (link: the key of the link, when it has one already: a redeploy keeps it)
-export async function deploy (exec, { uri, args = [] }, { link: kept = null } = {}) {
+export async function deploy (exec, { uri, args = [] }) {
   const c = await child(exec, uri)
   // Idempotent: deployed already from the same package: allowed, a
   // warning, nothing done, answered with what is there. Another package
@@ -35,33 +34,31 @@ export async function deploy (exec, { uri, args = [] }, { link: kept = null } = 
   const target = targetOf(args[0])
   // The store and the sources: the mapping the parent's packages manifest records.
   const { store, sources } = await origin(exec)
-  const link = kept ?? guid()
   // The link first, in this mrepo, committed: at its mount point (in
-  // main: its node, its shortcut, which mrepo and the link's key), its
-  // variant there naming link (the runtime's internal handler: the avro
+  // main: its folder, kept by .keep; in the avro layer, the variant there naming link and
+  // its shortcut, which mrepo, by the runtime's internal handler: the avro
   // layer closed to requests), and the links' index updated by its helper
-  // (relink: the link with its mount point, all that is known of it). From
+  // (relinked on its latest, read through exec.xpath: the link with its
+  // mount point, all that is known of it; one link a mount). From
   // now on the child is known here and reachable at its position, while it
   // is built and commissioned; what is learned on the way is added to its
   // link, the index written again (each a new record; an update reads
   // what is committed, so the deploy commits 'linked' before its later
   // ones).
   const mount = c.mount
-  const record = { key: link, uri: c.mrepo, at: c.at, how: 'deployed', folder: c.folder, package: target }
-  const indexed = async value => { const rec = await relink(exec, [{ key: mount, value }]); exec.put(pathOf(LINKS, rec.offset), Buffer.from(JSON.stringify(rec) + '\n')) }
+  const record = { uri: c.mrepo, at: c.at, how: 'deployed', folder: c.folder, package: target }
+  const indexed = async value => { const rec = relinked(await latestOf(exec, LINKS), [{ key: mount, value }]); exec.put(pathOf(LINKS, rec.offset), Buffer.from(JSON.stringify(rec) + '\n')) }
   const write = () => indexed(record)
-  exec.put(c.node, Buffer.from('{}\n'))
-  exec.put(c.links, Buffer.from(JSON.stringify([{ mrepo: c.mrepo, link }], null, 2) + '\n'))
+  exec.put(c.keep, Buffer.alloc(0))
   await write()
-  await exec.runtime.variant(mount, LINK_TYPE)
+  await exec.runtime.link(mount, c.mrepo)
   await exec.commit?.('linked')
   // Undone on a failure: the link out again, committed (what was built: its
   // own undoing, below).
   const unlink = async () => {
-    exec.remove(c.links)
-    exec.remove(c.node)
+    exec.remove(c.keep)
     await indexed(null)
-    await exec.runtime.variant(mount, null)
+    await exec.runtime.link(mount, null)
     await exec.commit?.('unlinked')
   }
   try {

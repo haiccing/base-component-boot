@@ -1,8 +1,8 @@
 {
   "package": "haiccing/base-component-boot",
-  "content": "2925421fab8f3217f49e8472a98d37d38b5d3a6256378dc06ae188727bb9ac96",
+  "content": "b0020aff6a41744317c2beb6d4b63de794434cd275999c5095a9806a71894b99",
   "bare": "v1.36.0",
-  "date": "2026-12-01T23:42:23.657Z",
+  "date": "2026-12-02T07:30:09.070Z",
   "set": "full",
   "ok": true,
   "units": [
@@ -14,8 +14,8 @@
         "total": 4
       },
       "asserts": {
-        "passed": 63,
-        "total": 63
+        "passed": 65,
+        "total": 65
       },
       "failures": []
     },
@@ -79,8 +79,8 @@
         "total": 8
       },
       "asserts": {
-        "passed": 116,
-        "total": 116
+        "passed": 115,
+        "total": 115
       },
       "failures": []
     },
@@ -131,8 +131,8 @@
         "total": 14
       },
       "asserts": {
-        "passed": 81,
-        "total": 81
+        "passed": 82,
+        "total": 82
       },
       "failures": []
     },
@@ -144,8 +144,8 @@
         "total": 12
       },
       "asserts": {
-        "passed": 123,
-        "total": 123
+        "passed": 129,
+        "total": 129
       },
       "failures": []
     },
