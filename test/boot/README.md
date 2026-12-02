@@ -52,7 +52,7 @@ the tests: `boot.test.js`. It leaves nothing running.
      chunk ended at the link, the rest sent on as a `haicc` there,
      refused by the child (the runtime package alone: no `haicc`);
      `haicc host` alone: its position, and `haicc *` alone the link
-     listed with the rest; a protocol not brought to the request yet;
+     listed with the rest; a protocol the boot mrepo does not link;
    - `boot/redeploy host` (the old runtime ended, a new one, linked
      again), deployed again (a repeat), `boot/teardown host` (its
      shortcut, its variant and its `.keep` gone). Redeploy reads in one execution

@@ -47,8 +47,8 @@ node above it is a namespace by its kind, the type its variant names: a
 swarm (`haiccing/base-package-swarm/swarm`), then it is that swarm's
 peer, `<swarm>/<name>` (`mrepos/swarm-1/peer-1`); a `howtos` node
 (`haiccing/base-package-howto/howtos`), then the path below it is its URI
-(`howtos/haiccing/base-package-crud/howto/query/boot`:
-`mrepos/haiccing/base-package-crud/howto/query/boot`). No unique URI is a
+(`howtos/haiccing/base-package-crud/howto/notes/boot`:
+`mrepos/haiccing/base-package-crud/howto/notes/boot`). No unique URI is a
 prefix of another's: no mrepo's folder inside another's.
 The parent holds its position in its `main`, a folder kept by an empty
 `.keep`; in its `avro` layer the

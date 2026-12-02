@@ -191,7 +191,7 @@ test('the boot: put in place, its runtime started, its hook run (the schema regi
     t.alike([far?.returned.status, far?.returned.message, far?.sent?.mrepo], ['failed', 'Refused, nothing run.\nno action: haicc (haicc has no default action)', 'local/host'], `a URI through the link: crossed, the rest sent on as a haicc there, refused by the child: ${far?.returned.message}`)
     // goto alone: the positions it selects, the link's own among them, nothing crossed
     t.alike([(await typed('haicc host'))?.returned.message, (await typed('haicc *'))?.returned.message.split('\n').includes('host')], ['host', true], 'haicc host alone: its position; a selection: the link listed with the rest')
-    t.is((await typed('crud/read .'))?.returned.message, 'Refused, nothing run.\nno protocol: crud (boot, haicc, info, protocol, runtime, warm-boot)', 'a protocol not brought to the request yet: not here, said with those that are')
+    t.is((await typed('crud/read .'))?.returned.message, 'Refused, nothing run.\nno protocol: crud (boot, haicc, info, protocol, runtime, warm-boot)', 'a protocol the boot mrepo does not link: not here, said with those that are')
 
     // redeployed, torn down
     const re = await typed('boot/redeploy host')

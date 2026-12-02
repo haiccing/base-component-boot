@@ -263,7 +263,7 @@ test('deploy from a target package\'s list, linked first, placed by its unique U
     // the registry: the work folder's mrepos/, its folders by unique URI; nothing in main
     for (const n of ['one', 'two', 'three']) { await deploy(exec, { uri: ['main', n], args: ['haiccing/target'] }); await commit() }
     t.alike(readdirSync(join(work, 'mrepos', 'local')).sort(), ['one', 'three', 'two'], 'three deployed: three folders in mrepos/, by unique URI: the registry')
-    t.absent(await repo.find('/main/registry/.node.json'), 'no registry in main')
+    t.absent(await repo.find('/main/registry/.keep'), 'no registry in main')
     for (const n of ['one', 'two', 'three']) { await teardown(exec, { uri: ['main', n] }); await commit() }
     t.alike(readdirSync(join(work, 'mrepos', 'local')), [], 'torn down: out of the registry')
     // linked first, undone on a failure: nothing of it left, its link out again
@@ -277,11 +277,11 @@ test('deploy from a target package\'s list, linked first, placed by its unique U
     await exec.runtime.link('main/linked', 'local/linked')
     await t.exception(deploy(exec, { uri: ['main', 'linked/deeper'], args: ['haiccing/target'] }), /linked is a shortcut: a URI does not run through it/, 'below a shortcut: another mrepo\'s')
     // deeper below main: the node above it there first
-    await t.exception(deploy(exec, { uri: ['main', 'swarms/swarm-1/peer-1'], args: ['haiccing/target'] }), /no node there: swarms\/swarm-1 \(crud\/create swarms\/swarm-1\)/, 'the node above it is there first')
+    await t.exception(deploy(exec, { uri: ['main', 'swarms/swarm-1/peer-1'], args: ['haiccing/target'] }), /no node there: swarms\/swarm-1$/, 'the node above it is there first')
     t.absent(existsSync(join(work, 'mrepos', 'swarm-1')), 'nothing built')
-    exec.put('/main/swarms/.node.json', Buffer.from('{}\n'))
+    exec.put('/main/swarms/.keep', Buffer.alloc(0))
     kinded('swarms/local', SWARM)
-    exec.put('/main/plain/.node.json', Buffer.from('{}\n'))
+    exec.put('/main/plain/.keep', Buffer.alloc(0))
     await commit()
     await t.exception(deploy(exec, { uri: ['main', 'swarms/local/peer-1'], args: ['haiccing/target'] }), /not a swarm: local/, 'local is the swarm of what is in none')
     // a position whose node above says nothing: in its parent's swarm
@@ -307,7 +307,7 @@ test('deploy from a target package\'s list, linked first, placed by its unique U
     t.alike([existsSync(join(work, 'mrepos', 'swarm-1', 'peer-1')), await repo.find('/main/swarms/swarm-1/peer-1/.keep'), (await structure('swarms/swarm-1'))[0]], [false, null, { type: SWARM }], 'gone, its swarm\'s node left (its variant)')
     // a howtos node: the root of a namespace, the path below it the unique URI
     kinded('howtos', HOWTOS)
-    for (const p of ['haiccing', 'haiccing/base-package-crud', 'haiccing/base-package-crud/howto', 'haiccing/base-package-crud/howto/query']) exec.put(`/main/howtos/${p}/.node.json`, Buffer.from('{}\n'))
+    for (const p of ['haiccing', 'haiccing/base-package-crud', 'haiccing/base-package-crud/howto', 'haiccing/base-package-crud/howto/query']) exec.put(`/main/howtos/${p}/.keep`, Buffer.alloc(0))
     await commit()
     const h = await deploy(exec, { uri: ['main', 'howtos/haiccing/base-package-crud/howto/query/boot'], args: ['haiccing/target'] })
     await commit()
@@ -317,16 +317,16 @@ test('deploy from a target package\'s list, linked first, placed by its unique U
     t.alike((await latest(openRepo(p2pgitBackend(join(work, 'mrepos', ...HOWTO.split('/'), 'boot', '.git'), { fs })), IDENTITY)).value, { uri: HOWTO + '/boot' }, 'its identity, the path')
     // the rule: a unique URI never a prefix of another's
     await t.exception(deploy(exec, { uri: ['main', 'howtos/haiccing/base-package-crud/howto'], args: ['haiccing/target'] }), /exists locally/, 'a namespace\'s node: data, no target')
-    exec.put('/main/plain2/.node.json', Buffer.from('{}\n'))
+    exec.put('/main/plain2/.keep', Buffer.alloc(0))
     kinded('plain2/q', HOWTOS)
-    exec.put('/main/plain2/q/haiccing/.node.json', Buffer.from('{}\n'))
-    exec.put('/main/plain2/q/haiccing/base-package-crud/.node.json', Buffer.from('{}\n'))
-    exec.put('/main/plain2/q/haiccing/base-package-crud/howto/.node.json', Buffer.from('{}\n'))
-    exec.put('/main/plain2/q/haiccing/base-package-crud/howto/query/.node.json', Buffer.from('{}\n'))
-    exec.put('/main/plain2/q/haiccing/base-package-crud/howto/query/boot/.node.json', Buffer.from('{}\n'))
+    exec.put('/main/plain2/q/haiccing/.keep', Buffer.alloc(0))
+    exec.put('/main/plain2/q/haiccing/base-package-crud/.keep', Buffer.alloc(0))
+    exec.put('/main/plain2/q/haiccing/base-package-crud/howto/.keep', Buffer.alloc(0))
+    exec.put('/main/plain2/q/haiccing/base-package-crud/howto/query/.keep', Buffer.alloc(0))
+    exec.put('/main/plain2/q/haiccing/base-package-crud/howto/query/boot/.keep', Buffer.alloc(0))
     kinded('other', HOWTOS)
-    exec.put('/main/other/haiccing/.node.json', Buffer.from('{}\n'))
-    exec.put('/main/plain2/q/local/.node.json', Buffer.from('{}\n'))
+    exec.put('/main/other/haiccing/.keep', Buffer.alloc(0))
+    exec.put('/main/plain2/q/local/.keep', Buffer.alloc(0))
     await commit()
     await t.exception(deploy(exec, { uri: ['main', 'plain2/q/haiccing/base-package-crud/howto/query/boot/inner'], args: ['haiccing/target'] }), /a unique URI is never a prefix of another's: haiccing\/base-package-crud\/howto\/query\/boot is haiccing\/base-package-crud\/howto\/query\/boot\/inner's/, 'an mrepo above it: refused, the two said')
     await t.exception(deploy(exec, { uri: ['main', 'other/haiccing/base-package-crud'], args: ['haiccing/target'] }), /a unique URI is never a prefix of another's: haiccing\/base-package-crud is haiccing\/base-package-crud\/howto\/query\/boot's/, 'an mrepo below it: refused, the one found said')
