@@ -38,8 +38,8 @@ the tests: `boot.test.js`. It leaves nothing running.
    - requests dropped into its inbox as the `haicc` command drops them:
      `haicc/mrepos`; `boot/deploy host <the runtime package>`: what it
      says, placed by its unique URI beside the boot mrepo, its runtime
-     running, its commission done, its shortcut in `main`, its link's
-     record;
+     running, its commission done, its shortcut in the `avro` layer, in
+     `main` its folder alone (an empty `.keep`), its link's record;
    - a command at the child's position, `haicc host runtime/run ...
      validate-in-situ`: sent on, the child's validation tests run in it
      and passed; the request it became linked, found in the child's
@@ -47,10 +47,17 @@ the tests: `boot.test.js`. It leaves nothing running.
    - the runtime protocol here: a dry run of the runtime's `test/full`
      (its `types` unit among them); a position that is not there; a
      peer's URI (one with a slash), dispatch not active here: its
-     active protocols read through `exec.xpath`, no node there; a
-     protocol not brought to the request yet;
-   - `boot/redeploy host` (the old runtime ended, a new one, the link's
-     key kept), deployed again (a repeat), `boot/teardown host`;
+     active protocols read through `exec.xpath`, no node there; a URI
+     through the link with a rest, `haicc host/nowhere info/get`: the
+     chunk ended at the link, the rest sent on as a `haicc` there,
+     refused by the child (the runtime package alone: no `haicc`);
+     `haicc host` alone: its position, and `haicc *` alone the link
+     listed with the rest; a protocol not brought to the request yet;
+   - `boot/redeploy host` (the old runtime ended, a new one, linked
+     again), deployed again (a repeat), `boot/teardown host` (its
+     shortcut, its variant and its `.keep` gone). Redeploy reads in one execution
+     what it changed, a latent issue (`base-docs-hdlc`, `known-issues`):
+     it passes here;
    - the boot run again: built already, its runtime the one running.
 
 Leaves nothing running.

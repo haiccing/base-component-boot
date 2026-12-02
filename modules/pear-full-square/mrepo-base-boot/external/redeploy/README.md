@@ -19,3 +19,10 @@ What `teardown` says, then what `deploy` says, a line after the other.
 ## Errors
 
 Those of `teardown` and `deploy`.
+
+## Design
+
+- **One execution, a teardown then a deploy**: the deploy reads what
+  the teardown changed, the structure read once an execution: a latent
+  issue (`base-docs-hdlc`, `known-issues`, "`boot/redeploy` reads in one
+  execution what it changed").

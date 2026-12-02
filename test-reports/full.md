@@ -1,6 +1,6 @@
 # Test report: haiccing/base-component-boot
 
-The package passed its `full` set: all 24 units, 410 of 410 tests and 2725 of 2725 asserts.
+The package passed its `full` set: all 24 units, 410 of 410 tests and 2733 of 2733 asserts.
 
 | | |
 |---|---|
@@ -9,26 +9,26 @@ The package passed its `full` set: all 24 units, 410 of 410 tests and 2725 of 27
 | Result | passed |
 | Units | 24 of 24 passed |
 | Tests | 410 of 410 passed |
-| Asserts | 2725 of 2725 passed |
-| Run | 2026-12-01 23:42 UTC |
+| Asserts | 2733 of 2733 passed |
+| Run | 2026-12-02 07:30 UTC |
 | Bare | v1.36.0 |
-| Content | `2925421fab8f3217f49e8472a98d37d38b5d3a6256378dc06ae188727bb9ac96` |
+| Content | `b0020aff6a41744317c2beb6d4b63de794434cd275999c5095a9806a71894b99` |
 
 ## Units
 
 | Unit | Result | Tests | Asserts |
 |---|---|---|---|
-| `/test/boot` | passed | 4 of 4 | 63 of 63 |
+| `/test/boot` | passed | 4 of 4 | 65 of 65 |
 | `/test/info` | passed | 1 of 1 | 2 of 2 |
 | `/test/code` | passed | 1 of 1 | 2 of 2 |
 | `/test/mrepo` | passed | 1 of 1 | 1 of 1 |
 | `/test/package` | passed | 1 of 1 | 1 of 1 |
-| `/test/modules/pear-full-square/mrepo-base-boot` | passed | 8 of 8 | 116 of 116 |
+| `/test/modules/pear-full-square/mrepo-base-boot` | passed | 8 of 8 | 115 of 115 |
 | `/test/modules/pear-full-square/mrepo-base-execute` | passed | 14 of 14 | 95 of 95 |
 | `/test/modules/pear-full-square/mrepo-base-info` | passed | 11 of 11 | 92 of 92 |
 | `/test/modules/pear-full-square/mrepo-base-request` | passed | 42 of 42 | 368 of 368 |
-| `/test/modules/pear-full-square/mrepo-base-runtime` | passed | 14 of 14 | 81 of 81 |
-| `/test/modules/pear-full-square/mrepo-base-xpath` | passed | 12 of 12 | 123 of 123 |
+| `/test/modules/pear-full-square/mrepo-base-runtime` | passed | 14 of 14 | 82 of 82 |
+| `/test/modules/pear-full-square/mrepo-base-xpath` | passed | 12 of 12 | 129 of 129 |
 | `/test/modules/pear-full-square/mycelium-avro` | passed | 11 of 11 | 86 of 86 |
 | `/test/modules/pear-full-square/mycelium-container-document` | passed | 1 of 1 | 8 of 8 |
 | `/test/modules/pear-full-square/mycelium-git` | passed | 144 of 144 | 804 of 804 |

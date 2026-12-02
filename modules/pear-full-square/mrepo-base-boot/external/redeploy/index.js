@@ -9,6 +9,5 @@ export async function redeploy (exec, form) {
   exec.log('verbose', 'again', `${c.at} again, from ${form.args?.[0] ?? was?.package ?? 'no package'}${was?.package ? ` (it was from ${was.package})` : ''}.`)
   const down = await teardown(exec, form)
   await exec.commit('torn down')
-  // (the link keeps its key: the same link, its mrepo built again)
-  return [down, await deploy(exec, { ...form, args: [form.args?.[0] ?? was?.package] }, { link: was?.link ?? null })].join('\n')
+  return [down, await deploy(exec, { ...form, args: [form.args?.[0] ?? was?.package] })].join('\n')
 }

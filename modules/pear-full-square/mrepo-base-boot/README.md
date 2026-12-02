@@ -43,14 +43,17 @@ routine.
 A child is placed by its unique URI, side by side with the others under
 the work folder's `mrepos/` (`mrepos/local/host`), not inside its parent.
 Its unique URI is a path: in its parent's namespace (`local`), unless a
-node above it says it is a namespace: a swarm, `{"kind":"swarm"}`, then
-it is that swarm's peer, `<swarm>/<name>` (`mrepos/swarm-1/peer-1`); a
-`howtos` node, `{"kind":"howtos"}`, then the path below it is its URI
+node above it is a namespace by its kind, the type its variant names: a
+swarm (`haiccing/base-package-swarm/swarm`), then it is that swarm's
+peer, `<swarm>/<name>` (`mrepos/swarm-1/peer-1`); a `howtos` node
+(`haiccing/base-package-howto/howtos`), then the path below it is its URI
 (`howtos/haiccing/base-package-crud/howto/query/boot`:
 `mrepos/haiccing/base-package-crud/howto/query/boot`). No unique URI is a
 prefix of another's: no mrepo's folder inside another's.
-The parent holds a node for it in its `main`, a shortcut: which mrepo,
-and the link's key, the variant there naming `link`; and the link in its
+The parent holds its position in its `main`, a folder kept by an empty
+`.keep`; in its `avro` layer the
+variant there naming `link` and its shortcut, which mrepo (by the
+runtime's internal handler); and the link in its
 `links` layer's index, at its mount point (`main/<position>`): what this
 machine knows of it (where it is, the position that
 links to it, how it came about, its package, what runs it): the

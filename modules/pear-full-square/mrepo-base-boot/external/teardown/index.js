@@ -2,7 +2,8 @@
 import { rmSync } from 'bare-fs'
 import { stop, decommission } from 'mrepo-base-runtime'
 import { pathOf } from 'mycelium-topic-folder'
-import { relink, LINKS } from 'mrepo-base-xpath'
+import { latestOf } from 'mrepo-base-request'
+import { relinked, LINKS } from 'mrepo-base-xpath'
 import { child } from '../../internal/child.js'
 
 export async function teardown (exec, { uri }) {
@@ -26,12 +27,13 @@ export async function teardown (exec, { uri }) {
   if (d && !d.ok) throw new Error(`not torn down: ${c.at}: its ${d.error}`)
   const stopped = await exec.step('runtime', r => (r ? `Its runtime stopped, pid ${r.pid} (${r.how}).` : 'No runtime of it running.'), () => stop({ repo: c.dir, pid: recorded.runtime?.pid }))
   await exec.step('folder', `Its folder removed: ${c.dir}.`, async () => rmSync(c.dir, { recursive: true, force: true }))
-  // its link at its mount point (the node it was made at, its shortcut, its
-  // variant) and in the links' index (the helper, by its mount point)
-  exec.remove(c.links)
-  exec.remove(c.node)
-  const rec = await relink(exec, [{ key: c.mount, value: null }])
+  // its link at its mount point (its folder, .keep; its variant and
+  // its shortcut, by the runtime's internal handler) and in the links'
+  // index (the helper, by its mount point, on its latest read through
+  // exec.xpath)
+  exec.remove(c.keep)
+  const rec = relinked(await latestOf(exec, LINKS), [{ key: c.mount, value: null }])
   exec.put(pathOf(LINKS, rec.offset), Buffer.from(JSON.stringify(rec) + '\n'))
-  await exec.runtime.variant(c.mount, null)
+  await exec.runtime.link(c.mount, null)
   return `Torn down ${c.at} (${c.mrepo}): ${stopped ? `its runtime stopped, pid ${stopped.pid}` : 'no runtime of it running'}, its folder removed, its link out.`
 }

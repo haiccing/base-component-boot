@@ -8,9 +8,8 @@ The boot component's part of the structure: the list of the packages the boot mr
 - **Its runtime config**: its hooks, below. No service, no
   `commission`: the root, put in place, not deployed.
 - **One fixture deployed by its hook**, the schema registry; nothing
-  else by itself; its `main` holds
-  the shortcuts of what it deploys (the install's registry is the work
-  folder's `mrepos/`, not in it).
+  else by itself; what it deploys, linked in its `main` and `avro`
+  layer (the install's registry: the work folder's `mrepos/`).
 
 ## Runtime config
 
