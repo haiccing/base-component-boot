@@ -1,20 +1,22 @@
 # step: the docs mrepo, from the docs component
 . boot/deploy docs haiccing/base-component-docs
-# expect: "deployed":"docs","mrepo":"local/docs","package":"haiccing/base-component-docs"
+# expect: Deployed docs as local/docs, from haiccing/base-component-docs.
+# expect: Its service is started.
 # step: its front page; a page in a package's context; a short keyword, a choice of packages
 docs info/get
-# expect: "keyword":"."
+# expect: .: The docs component: the docs mrepo
 docs info/get haiccing/base-package-boot/deploy
-# expect: "keyword":"haiccing/base-package-boot/deploy","context":"haiccing/base-package-boot"
+# expect: haiccing/base-package-boot/deploy: Builds a child mrepo
 docs info/get deploy
-# expect: "keyword":"haiccing/base-package-boot/deploy"
-# step: the store's new packages added; the build removed, built again
+# expect: haiccing/base-package-boot/deploy
+# expect: Builds a child mrepo inside its parent
+# step: the sources' new packages added; the build removed, built again
 docs service/initialise
-# expect: "state":"started","again":true
+# expect: its initialise hook run again
 docs service/stop
-# expect: "state":"initialised"
+# expect: its state is initialised
 docs service/shutdown
-# expect: "state":"booted"
+# expect: its state is booted
 # step: torn down when it is no longer wanted
 . boot/teardown docs
-# expect: "tornDown":"docs"
+# expect: Torn down docs (local/docs)

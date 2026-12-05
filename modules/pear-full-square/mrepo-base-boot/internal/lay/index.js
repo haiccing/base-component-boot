@@ -41,8 +41,7 @@ export function lay ({ store, sources, target, into, clock = () => tick() }) {
     mkdirSync(dirname(join(into, p)), { recursive: true })
     writeFileSync(join(into, p), bytes)
   }
-  // (what it documents beyond its list, documents: store, is read from the
-  // store by its info extraction: nothing of it placed here)
-  if (parsed.documents !== undefined && parsed.documents !== 'store') throw new Error(`${target}: documents what? ${parsed.documents} (store)`)
+  // (what a list documents beyond itself, documents: sources, is its info
+  // extraction's to read: nothing of it placed here)
   return { list }
 }
