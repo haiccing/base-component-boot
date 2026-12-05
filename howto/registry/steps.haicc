@@ -2,15 +2,16 @@
 . boot/deploy docs haiccing/base-component-docs
 # step: every mrepo of the install, from the registry: its unique URI, where it is from here, its package, running or not
 . haicc/mrepos
-# expect: "uri":"local/docs","position":"docs","package":"haiccing/base-component-docs","running":true
+# expect: local/docs at docs, from haiccing/base-component-docs, running.
+# expect: local/boot, not reached from here
 # step: one by its unique URI; a namespace's; by what its record says
 . haicc/mrepos local/docs
-# expect: [{"uri":"local/docs"
+# expect: 1 of the install's
+# expect: local/docs at docs
 . haicc/mrepos "local/*"
-# expect: "uri":"local/boot"
+# expect: local/boot, not reached from here
 . haicc/mrepos "*/*[package='haiccing/base-component-docs']"
-# expect: [{"uri":"local/docs","position":"docs"
-# step: what this mrepo deployed itself: its links, at main
+# expect: local/docs at docs, from haiccing/base-component-docs
+# step: what this mrepo deployed itself, at main: a node, its type a link
 . crud/read "*"
-# expect: "uri":["main","docs"]
-# expect: "shortcuts":[{"mrepo":"local/docs"
+# expect: docs: no record to read (a node, haiccing/base-package-runtime/link)

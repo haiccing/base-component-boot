@@ -23,15 +23,14 @@ the boot mrepo: one rule for every mrepo, the first included.
 ## Returns
 
 `{ list }`: the packages laid in, in order. A list that documents
-beyond itself (`"documents": "store"`) places nothing more: its info
-extraction reads the store.
+beyond itself (`"documents": "sources"`) places nothing more: its info
+extraction reads the sources.
 
 ## Errors
 
 - The target, or a package it lists, is in neither the store nor the
   sources.
 - The target lists no packages.
-- Its list documents anything but `store`: `documents what?`.
 
 ## Design
 

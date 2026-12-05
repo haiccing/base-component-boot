@@ -142,11 +142,11 @@ test('the boot: put in place, its runtime started, its hook run (the schema regi
     // its boot hook, the mrepo's own requests, each done before that: the schema registry first
     const own = []
     for (const n of await layer({ repo }, 'request/done').list()) { const v = (await layer({ repo }, 'request/done').read(n)).value; if (v.reply === null) own.push([v.command, v.returned.status, v.returned.message]) }
-    t.alike(own.map(o => o.slice(0, 2)), [['protocol/activate . protocol', 'done'], [`boot/deploy avro-registry ${REGISTRY}`, 'done'], ['protocol/activate . boot', 'done'], ['protocol/activate . haicc', 'done'], ['protocol/activate . info', 'done'], ['protocol/activate . runtime', 'done'], ['protocol/activate . warm-boot', 'done'], ['info/extract', 'done']], 'the runtime\'s own, then its hook\'s lines in order, each a request of its own, done: the schema registry before anything else')
+    t.alike(own.map(o => o.slice(0, 2)), [['protocol/activate . protocol', 'done'], [`boot/deploy avro-registry ${REGISTRY}`, 'done'], ['protocol/activate . boot', 'done'], ['protocol/activate . haicc', 'done'], ['protocol/activate . haici', 'done'], ['protocol/activate . help', 'done'], ['protocol/activate . info', 'done'], ['protocol/activate . runtime', 'done'], ['protocol/activate . warm-boot', 'done'], ['info/extract', 'done']], 'the runtime\'s own, then its hook\'s lines in order, each a request of its own, done: the schema registry before anything else')
     // the schema registry: deployed at its fixed position, its type data loaded by its commission
     const registry = viewOf(work, 'local/avro-registry')
     const rs = await ask({ repo: registry, op: 'status' })
-    t.alike([own[1][2].split('\n').slice(0, 2), existsSync(join(registry, '.git')), existsSync(join(registry, 'avro')), rs?.repository.uri], [[`Deployed avro-registry as local/avro-registry, from ${REGISTRY}.`, '4 packages placed.'], true, false, 'local/avro-registry'], 'the registry: its repository built at its position, no folder of types there, its runtime running')
+    t.alike([own[1][2].split('\n').slice(0, 2), existsSync(join(registry, '.git')), existsSync(join(registry, 'avro')), rs?.repository.uri], [[`Deployed avro-registry as local/avro-registry, from ${REGISTRY}.`, '6 packages placed.'], true, false, 'local/avro-registry'], 'the registry: its repository built at its position, no folder of types there, its runtime running')
     const rrepo = openRepo(p2pgitBackend(join(registry, '.git'), { fs }))
     const loaded = []
     for (const n of await layer({ repo: rrepo }, 'request/done').list()) { const v = (await layer({ repo: rrepo }, 'request/done').read(n)).value; if (v.command === 'avro-registry/load') loaded.push([v.returned.status, v.returned.message]) }
@@ -154,13 +154,13 @@ test('the boot: put in place, its runtime started, its hook run (the schema regi
     t.ok(loaded.length === 1 && loaded[0][0] === 'done' && m && m[1] === m[3] && Number(m[2]) > LIST.length, `its commission: every type of the packages in the sources (not only those placed) checked as a contract, strictly, into its main: ${loaded[0]?.[1].split('\n')[0]}`)
     const inMain = Object.keys((await latest(rrepo, '/main')).value.types)
     t.ok(inMain.length === Number(m?.[1]) && ['attachment', 'record', 'request'].every(n => inMain.includes(`haiccing/base-package-runtime/${n}`)), 'its type data: in its main, one topic, the types held by URI, the runtime\'s three among them')
-    t.alike(Object.keys((await latest(repo, '/protocols')).value.protocols).sort(), ['boot', 'haicc', 'info', 'protocol', 'runtime', 'warm-boot'], 'its protocols active: the active protocols\' latest record')
+    t.alike(Object.keys((await latest(repo, '/protocols')).value.protocols).sort(), ['boot', 'haicc', 'haici', 'help', 'info', 'protocol', 'runtime', 'warm-boot'], 'its protocols active: the active protocols\' latest record')
 
     // a child deployed by a command at the root: the runtime package, on its own
     const host = viewOf(work, 'local/host')
     const first = await typed('boot/deploy host haiccing/base-package-runtime')
     const h = await ask({ repo: host, op: 'status' })
-    t.alike([first?.returned.status, first?.returned.message, first?.form.uri], ['done', `Deployed host as local/host, from haiccing/base-package-runtime.\n4 packages placed.\nIts runtime is running, pid ${h?.pid}.\nIts commission is done.\nIts service is started.`, ['main', 'host']], 'boot/deploy host: what it says; its URI the layer, then what was written')
+    t.alike([first?.returned.status, first?.returned.message, first?.form.uri], ['done', `Deployed host as local/host, from haiccing/base-package-runtime.\n6 packages placed.\nIts runtime is running, pid ${h?.pid}.\nIts commission is done.\nIts service is started.`, ['main', 'host']], 'boot/deploy host: what it says; its URI the layer, then what was written')
     t.alike(first.processing.changed.map(c => c.target).sort(), ['links', 'main'], 'what it changed here: its link, its node')
     t.alike([h?.repository.name, h?.repository.uri], ['host', 'local/host'], 'placed by its unique URI beside the boot mrepo, its runtime running, knowing its own unique URI')
     t.alike(await avroOf(openRepo(p2pgitBackend(join(host, '.git'), { fs }))), LAID, 'the child\'s avro layer: the same, laid in by its deploy')
@@ -191,7 +191,7 @@ test('the boot: put in place, its runtime started, its hook run (the schema regi
     t.alike([far?.returned.status, far?.returned.message, far?.sent?.mrepo], ['failed', 'Refused, nothing run.\nno action: haicc (haicc has no default action)', 'local/host'], `a URI through the link: crossed, the rest sent on as a haicc there, refused by the child: ${far?.returned.message}`)
     // goto alone: the positions it selects, the link's own among them, nothing crossed
     t.alike([(await typed('haicc host'))?.returned.message, (await typed('haicc *'))?.returned.message.split('\n').includes('host')], ['host', true], 'haicc host alone: its position; a selection: the link listed with the rest')
-    t.is((await typed('crud/read .'))?.returned.message, 'Refused, nothing run.\nno protocol: crud (boot, haicc, info, protocol, runtime, warm-boot)', 'a protocol the boot mrepo does not link: not here, said with those that are')
+    t.is((await typed('crud/read .'))?.returned.message, 'Refused, nothing run.\nno protocol: crud (boot, haicc, haici, help, info, protocol, runtime, warm-boot)', 'a protocol the boot mrepo does not link: not here, said with those that are')
 
     // redeployed, torn down
     const re = await typed('boot/redeploy host')

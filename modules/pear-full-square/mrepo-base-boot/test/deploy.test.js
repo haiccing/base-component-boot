@@ -149,7 +149,7 @@ test('the link to the schema registry: laid in from the package that defines the
   } finally { for (const d of [pkgs, store, into]) rmSync(d, { recursive: true, force: true }) }
 })
 
-test('documents: store: the list laid in and placed, nothing more: its info extraction reads the store; documents anything else refused', async (t) => {
+test('documents: sources: the list laid in and placed, nothing more: its info extraction reads the sources', async (t) => {
   const pkgs = mkdtempSync(join(tmpdir(), 'documents-src-'))
   const into = mkdtempSync(join(tmpdir(), 'documents-into-'))
   const dir = mkdtempSync(join(tmpdir(), 'documents-dir-'))
@@ -158,14 +158,12 @@ test('documents: store: the list laid in and placed, nothing more: its info extr
     source(pkgs, {
       'haiccing/base': { 'runtime/.layer.json': { mode: 'atomic' } },
       'haiccing/other': { 'other/.layer.json': { mode: 'atomic' } },
-      'haiccing/docs': { 'packages/.layer.json': { mode: 'replicated', packages: ['haiccing/base', 'haiccing/docs'], documents: 'store' } },
-      'haiccing/odd': { 'packages/.layer.json': { mode: 'replicated', packages: ['haiccing/odd'], documents: 'sources' } }
+      'haiccing/docs': { 'packages/.layer.json': { mode: 'replicated', packages: ['haiccing/base', 'haiccing/docs'], documents: 'sources' } }
     })
     const sources = [parseSource(`folder:${pkgs}`)]
     const { list } = lay({ store, sources, target: 'haiccing/docs', into })
     t.alike(list, ['haiccing/base', 'haiccing/docs'], 'the list')
     t.absent(existsSync(join(store, 'haiccing', 'other.bundle')), 'nothing beyond it fetched')
-    t.exception(() => lay({ store, sources, target: 'haiccing/odd', into }), /haiccing\/odd: documents what\? sources \(store\)/, 'documents anything but store: refused')
     lj(join(dir, 'packages'), 'replicated')
     const { dir: built } = await build({ from: dir, work: store, name: 'docs' })
     const { packages } = await place({ dir: built, store, sources, list })

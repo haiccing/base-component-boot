@@ -27,6 +27,8 @@ bare base-component-boot.bundle --work=<folder> --sources=folder:<sources>
 - [base-package-protocol](../base-package-protocol/)
 - [base-package-warm-boot](../base-package-warm-boot/)
 - [base-package-info](../base-package-info/)
+- [base-package-help](../base-package-help/)
+- [base-package-haici](../base-package-haici/)
 - [base-package-boot](../base-package-boot/)
 - [base-package-haicc](../base-package-haicc/)
 
@@ -100,12 +102,12 @@ The outcome: `Booted: local/boot is running, pid <pid>, at <work>.`, exit
   done; no request, no execute cycle, no inbox, no protocol. From there
   on the boot mrepo's runtime, by its hooks: one runtime, the runtime
   package upgraded in place, no frozen one, no hand-over.
-- **Schema-less, disjoint from the schema-aware code** (the human,
-  2026-11-26: "Consider the schemaless and schema aware code disjoint /
-  separate"): it reads and writes no typed value but one, its identity's
+- **The first of the boot's code generations** (`base-docs-haicc`,
+  `boot/`, Build time, 1): simple, enough to start the boot mrepo's
+  runtime; it reads and writes no typed value but one, its identity's
   record, made by the request module's maker (`identityRecord`, its
   type checked at build time in the runtime package's `types` test);
-  every mrepo is schema-aware from its first record.
+  every mrepo is typed from its first record.
 - **What it uses**: `mycelium-git`, to write a repository (it stores
   bytes, typing is above it); of `mrepo-base-runtime`, a runtime
   started (`start`), its boot hook waited for (`booted`) and a

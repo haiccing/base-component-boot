@@ -3,7 +3,7 @@
 The boot component's part of the structure: the list of the packages the boot mrepo is made of, and its runtime config.
 
 - **Its packages** (`packages/.layer.json`): the runtime, the protocol
-  protocol, the warm boot, info, boot, haicc, this component last:
+  protocol, the warm boot, info, help, haici, boot, haicc, this component last:
   those brought to the request.
 - **Its runtime config**: its hooks, below. No service, no
   `commission`: the root, put in place, not deployed.
@@ -27,6 +27,6 @@ each time it starts, a line a command, before anything is taken in:
   position, its commission loading its type data from the sources,
   strictly (a type file that is no contract fails the line). Again at a
   restart: deployed already, nothing done.
-- `boot`, `haicc`, `info`, `runtime` and `warm-boot` activated: the
+- `boot`, `haicc`, `haici`, `help`, `info`, `runtime` and `warm-boot` activated: the
   boot mrepo takes commands for them.
 - Its info extracted.
